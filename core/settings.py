@@ -15,10 +15,14 @@ class SettingsManager:
     _instance = None
     _lock = threading.RLock()
 
-    def __new__(cls):
+    def __new__(cls, filepath: Optional[Path] = None):
         with cls._lock:
             if cls._instance is None:
                 cls._instance = super(SettingsManager, cls).__new__(cls)
+                cls._instance.filepath = filepath or SETTINGS_PATH
+                cls._instance._init_settings()
+            elif filepath is not None:
+                cls._instance.filepath = filepath
                 cls._instance._init_settings()
             return cls._instance
 
@@ -29,29 +33,31 @@ class SettingsManager:
     def load(self) -> None:
         """Loads settings from settings.json or initializes with defaults."""
         with self._lock:
-            if not SETTINGS_PATH.exists():
-                logger.info("settings.json not found. Initializing default settings.")
+            target_path = getattr(self, 'filepath', SETTINGS_PATH)
+            if not target_path.exists():
+                logger.info(f"{target_path.name} not found. Initializing default settings.")
                 self.save()
                 return
 
             try:
-                with open(SETTINGS_PATH, "r", encoding="utf-8") as f:
+                with open(target_path, "r", encoding="utf-8") as f:
                     data = json.load(f)
                     # Merge with default settings to handle any missing keys
                     self.settings = {**DEFAULT_SETTINGS, **data}
-                logger.info("Settings loaded successfully from settings.json.")
+                logger.info(f"Settings loaded successfully from {target_path.name}.")
             except Exception as e:
-                logger.error(f"Error loading settings.json, resetting to defaults: {e}")
+                logger.error(f"Error loading {target_path.name}, resetting to defaults: {e}")
                 self.settings = DEFAULT_SETTINGS.copy()
                 self.save()
 
     def save(self) -> None:
         """Saves current settings dict to settings.json."""
         with self._lock:
+            target_path = getattr(self, 'filepath', SETTINGS_PATH)
             try:
-                with open(SETTINGS_PATH, "w", encoding="utf-8") as f:
+                with open(target_path, "w", encoding="utf-8") as f:
                     json.dump(self.settings, f, indent=4)
-                logger.info("Settings saved successfully to settings.json.")
+                logger.info(f"Settings saved successfully to {target_path.name}.")
             except Exception as e:
                 logger.error(f"Failed to save settings.json: {e}")
 

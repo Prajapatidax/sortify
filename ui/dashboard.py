@@ -150,7 +150,7 @@ class DashboardPage(QWidget):
 
         btn_scan_dups = QPushButton("🔍 Scan Duplicates")
         btn_scan_dups.setCursor(Qt.PointingHandCursor)
-        btn_scan_dups.clicked.connect(lambda: self.navigate_request.emit(3))
+        btn_scan_dups.clicked.connect(lambda: self.navigate_request.emit(4))
 
         st_layout.addWidget(st_title)
         st_layout.addWidget(st_sub)

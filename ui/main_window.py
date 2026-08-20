@@ -15,6 +15,8 @@ from ui.sidebar import Sidebar
 from ui.toolbar import HeaderToolbar
 from ui.theme import ThemeEngine
 from ui.dashboard import DashboardPage
+from ui.integrity_page import IntegrityPage
+from ui.access_page import AccessPage
 from ui.pages import (
     OrganizePage, SearchPage, DuplicatePage, HistoryPage,
     StatisticsPage, SettingsPage, AboutPage
@@ -70,6 +72,8 @@ class MainWindow(QMainWindow):
 
         self.organize_page = OrganizePage()
         self.search_page = SearchPage()
+        self.integrity_page = IntegrityPage()
+        self.access_page = AccessPage()
         self.duplicate_page = DuplicatePage()
         self.history_page = HistoryPage()
         self.statistics_page = StatisticsPage()
@@ -78,10 +82,12 @@ class MainWindow(QMainWindow):
         self.about_page = AboutPage()
 
         # Add pages matching navigation indices:
-        # 0: Dashboard, 1: Organize, 2: Search, 3: Duplicates, 4: History, 5: Statistics, 6: Settings, 7: About
+        # 0: Dashboard, 1: Organize, 2: Search, 3: Integrity Check, 4: Access Check, 5: Duplicates, 6: History, 7: Statistics, 8: Settings, 9: About
         self.page_stack.addWidget(self.dashboard_page)
         self.page_stack.addWidget(self.organize_page)
         self.page_stack.addWidget(self.search_page)
+        self.page_stack.addWidget(self.integrity_page)
+        self.page_stack.addWidget(self.access_page)
         self.page_stack.addWidget(self.duplicate_page)
         self.page_stack.addWidget(self.history_page)
         self.page_stack.addWidget(self.statistics_page)
@@ -111,8 +117,8 @@ class MainWindow(QMainWindow):
         self.page_stack.setCurrentIndex(index)
         page_titles = [
             "Dashboard", "File Organizer", "Search Engine",
-            "Duplicate Finder", "Operation History", "Statistics",
-            "Settings", "About Sortify"
+            "Integrity Check", "Access Check", "Duplicate Finder", "Operation History",
+            "Statistics", "Settings", "About Sortify"
         ]
         if 0 <= index < len(page_titles):
             self.toolbar.set_title(page_titles[index])
@@ -121,9 +127,9 @@ class MainWindow(QMainWindow):
         # Dynamic refresh of views on tab switch
         if index == 0:
             self.dashboard_page.refresh_dashboard()
-        elif index == 4:
+        elif index == 6:
             self.history_page.load_history()
-        elif index == 5:
+        elif index == 7:
             self.statistics_page.load_statistics()
 
     def _navigate_to_page(self, index: int):

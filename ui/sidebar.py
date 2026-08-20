@@ -17,11 +17,13 @@ class Sidebar(QFrame):
         ("Dashboard", 0, "📊"),
         ("Organize Files", 1, "📂"),
         ("Search", 2, "🔍"),
-        ("Duplicates", 3, "👯"),
-        ("History", 4, "📜"),
-        ("Statistics", 5, "📈"),
-        ("Settings", 6, "⚙️"),
-        ("About", 7, "ℹ️"),
+        ("Integrity Check", 3, "🛡️"),
+        ("Access Check", 4, "🔒"),
+        ("Duplicates", 5, "👯"),
+        ("History", 6, "📜"),
+        ("Statistics", 7, "📈"),
+        ("Settings", 8, "⚙️"),
+        ("About", 9, "ℹ️"),
     ]
 
     def __init__(self, parent=None):

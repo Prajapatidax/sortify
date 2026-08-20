@@ -7,7 +7,7 @@ from pathlib import Path
 
 # App Metadata
 APP_NAME = "Sortify"
-APP_VERSION = "1.0.0"
+APP_VERSION = "2.0.5"
 APP_AUTHOR = "Sortify Engineering Team"
 APP_DESCRIPTION = "AI-Powered Smart File Organizer for Desktop"
 

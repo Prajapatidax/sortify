@@ -1,6 +1,6 @@
-# Contributing to Sortify
+# Contributing to Sortify v2.0.5
 
-Thank you for your interest in contributing to Sortify! This guide explains project setup, development guidelines, file category extensions, AI plugin development, and testing procedures.
+Thank you for your interest in contributing to Sortify! This guide explains project setup, development guidelines, file access checkers, building custom integrity validators, AI plugin development, and testing procedures.
 
 ---
 
@@ -12,8 +12,8 @@ Thank you for your interest in contributing to Sortify! This guide explains proj
 
 ### 2. Clone & Install Dependencies
 ```bash
-git clone https://github.com/your-username/Sortify.git
-cd Sortify
+git clone https://github.com/Prajapatidax/sortify.git
+cd sortify
 
 # Create and activate virtual environment
 python -m venv venv
@@ -31,64 +31,34 @@ python app.py
 
 ---
 
-## 📁 Adding Custom File Categories & Extensions
-
-Sortify uses a centralized category mapping registry in [config.py](file:///d:/DAX/Sortify/config.py).
-
-To add a new extension or category:
-1. Open `config.py`.
-2. Update `FILE_CATEGORIES`:
-```python
-FILE_CATEGORIES = {
-    "YourCategory": {
-        "SubCategory": [".ext1", ".ext2"],
-    },
-    ...
-}
-```
-3. Save `config.py`. The reverse extension map (`EXTENSION_MAP`) will update automatically on startup.
-
----
-
-## 🔌 Building Custom AI Plugins
-
-Sortify includes an extensible plugin architecture ready for AI modules (OCR, Image Classification, Tagging, LLM file naming).
-
-All plugins inherit from `BasePlugin` in [core/plugins.py](file:///d:/DAX/Sortify/core/plugins.py):
-
-```python
-from core.plugins import BasePlugin
-from core.models import FileInfo
-
-class SampleAIPlugin(BasePlugin):
-    def __init__(self):
-        super().__init__(
-            name="SampleAI",
-            version="1.0.0",
-            description="Demonstration AI plugin"
-        )
-
-    def initialize(self) -> bool:
-        # Load AI model weights or resources
-        return True
-
-    def process_file(self, file_info: FileInfo) -> FileInfo:
-        # Inspect or enrich file_info with metadata/tags
-        file_info.metadata["ai_tag"] = "SampleTag"
-        return file_info
-
-    def shutdown(self) -> None:
-        pass
-```
-
-Register your plugin with `PluginManager().register_plugin(SampleAIPlugin())`.
-
----
-
 ## 🧪 Testing Procedures
 
-Run the automated backend engine verification script to validate scanning, organizing, hashing, searching, and database operations:
+Run the full backend test suite:
 
 ```bash
-python -c "import sys; sys.path.insert(0, '.'); from scratch.test_engine import run_tests; run_tests()"
+# Run organizer test suite
+python tests/test_organizer.py
+
+# Run search engine test suite
+python tests/test_search.py
+
+# Run duplicate finder test suite
+python tests/test_duplicates.py
+
+# Run access checker test suite
+python tests/test_access_checker.py
+
+# Run database manager test suite
+python tests/test_database.py
+
+# Run settings manager test suite
+python tests/test_settings.py
+
+# Run core utilities test suite
+python tests/test_utils.py
+
+# Run format expansion & integrity test suites
+python tests/test_format_expansion.py
+python tests/test_integrity_advanced.py
+python tests/test_integrity.py
 ```

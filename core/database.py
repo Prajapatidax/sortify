@@ -93,6 +93,96 @@ class DatabaseManager:
                         )
                     """)
 
+                    # Table 6: Integrity Scans
+                    cursor.execute("""
+                        CREATE TABLE IF NOT EXISTS integrity_scans (
+                            id INTEGER PRIMARY KEY AUTOINCREMENT,
+                            target_path TEXT NOT NULL,
+                            timestamp TEXT NOT NULL,
+                            total_files INTEGER DEFAULT 0,
+                            healthy_count INTEGER DEFAULT 0,
+                            warning_count INTEGER DEFAULT 0,
+                            corrupted_count INTEGER DEFAULT 0,
+                            unreadable_count INTEGER DEFAULT 0,
+                            unsupported_count INTEGER DEFAULT 0,
+                            empty_count INTEGER DEFAULT 0,
+                            total_bytes INTEGER DEFAULT 0,
+                            duration REAL DEFAULT 0.0
+                        )
+                    """)
+
+                    # Table 7: Integrity Results
+                    cursor.execute("""
+                        CREATE TABLE IF NOT EXISTS integrity_results (
+                            id INTEGER PRIMARY KEY AUTOINCREMENT,
+                            scan_id INTEGER NOT NULL,
+                            file_path TEXT NOT NULL,
+                            file_name TEXT NOT NULL,
+                            file_size INTEGER NOT NULL,
+                            file_type TEXT NOT NULL,
+                            detected_format TEXT DEFAULT 'Unknown',
+                            mime_type TEXT DEFAULT 'application/octet-stream',
+                            status TEXT NOT NULL,
+                            validation_level TEXT DEFAULT 'BASIC',
+                            confidence REAL DEFAULT 0.5,
+                            validator_name TEXT NOT NULL,
+                            reason TEXT,
+                            sha256_hash TEXT,
+                            scan_duration REAL DEFAULT 0.0,
+                            details_json TEXT DEFAULT '{}',
+                            FOREIGN KEY(scan_id) REFERENCES integrity_scans(id) ON DELETE CASCADE
+                        )
+                    """)
+
+                    # Column Migration for existing SQLite DB files
+                    for col_sql in [
+                        "ALTER TABLE integrity_scans ADD COLUMN empty_count INTEGER DEFAULT 0",
+                        "ALTER TABLE integrity_results ADD COLUMN detected_format TEXT DEFAULT 'Unknown'",
+                        "ALTER TABLE integrity_results ADD COLUMN mime_type TEXT DEFAULT 'application/octet-stream'",
+                        "ALTER TABLE integrity_results ADD COLUMN validation_level TEXT DEFAULT 'BASIC'",
+                        "ALTER TABLE integrity_results ADD COLUMN confidence REAL DEFAULT 0.5"
+                    ]:
+                        try:
+                            cursor.execute(col_sql)
+                        except sqlite3.OperationalError:
+                            pass
+
+                    # Table 8: Access Scans
+                    cursor.execute("""
+                        CREATE TABLE IF NOT EXISTS access_scans (
+                            id INTEGER PRIMARY KEY AUTOINCREMENT,
+                            target_path TEXT NOT NULL,
+                            timestamp TEXT NOT NULL,
+                            total_files INTEGER DEFAULT 0,
+                            readable_count INTEGER DEFAULT 0,
+                            writable_count INTEGER DEFAULT 0,
+                            read_write_count INTEGER DEFAULT 0,
+                            read_only_count INTEGER DEFAULT 0,
+                            inaccessible_count INTEGER DEFAULT 0,
+                            unknown_count INTEGER DEFAULT 0,
+                            total_bytes INTEGER DEFAULT 0,
+                            duration REAL DEFAULT 0.0
+                        )
+                    """)
+
+                    # Table 9: Access Results
+                    cursor.execute("""
+                        CREATE TABLE IF NOT EXISTS access_results (
+                            id INTEGER PRIMARY KEY AUTOINCREMENT,
+                            scan_id INTEGER NOT NULL,
+                            file_path TEXT NOT NULL,
+                            file_name TEXT NOT NULL,
+                            file_size INTEGER NOT NULL,
+                            readable INTEGER DEFAULT 0,
+                            writable INTEGER DEFAULT 0,
+                            directory_writable INTEGER DEFAULT 0,
+                            status TEXT NOT NULL,
+                            reason TEXT,
+                            checked_at TEXT NOT NULL,
+                            FOREIGN KEY(scan_id) REFERENCES access_scans(id) ON DELETE CASCADE
+                        )
+                    """)
+
                     conn.commit()
                 logger.info("SQLite database schema initialized successfully.")
             except Exception as e:
@@ -212,4 +302,100 @@ class DatabaseManager:
                 "total_bytes": total_bytes,
                 "category_counts": category_counts
             }
+
+    # Integrity Scan Persistence Operations
+    def save_integrity_scan(self, summary) -> int:
+        """Saves integrity scan summary and file result records to SQLite database."""
+        import json
+        with self.get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute("""
+                INSERT INTO integrity_scans (
+                    target_path, timestamp, total_files, healthy_count, warning_count,
+                    corrupted_count, unreadable_count, unsupported_count, empty_count, total_bytes, duration
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """, (
+                summary.target_path, summary.timestamp, summary.total_files,
+                summary.healthy_count, summary.warning_count, summary.corrupted_count,
+                summary.unreadable_count, summary.unsupported_count, getattr(summary, 'empty_count', 0),
+                summary.total_bytes, summary.duration
+            ))
+            scan_id = cursor.lastrowid
+
+            for res in summary.results:
+                cursor.execute("""
+                    INSERT INTO integrity_results (
+                        scan_id, file_path, file_name, file_size, file_type, detected_format,
+                        mime_type, status, validation_level, confidence, validator_name, reason,
+                        sha256_hash, scan_duration, details_json
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """, (
+                    scan_id, res.file_path, res.file_name, res.file_size, res.file_type,
+                    getattr(res, 'detected_format', 'Unknown'), getattr(res, 'mime_type', 'application/octet-stream'),
+                    res.status_value, getattr(res, 'level_value', 'BASIC'), getattr(res, 'confidence', 0.5),
+                    res.validator_name, res.reason, res.sha256_hash, res.scan_duration, json.dumps(res.details)
+                ))
+
+            conn.commit()
+            return scan_id
+
+    def get_integrity_scans(self, limit: int = 50) -> List[Dict[str, Any]]:
+        """Retrieves recent integrity scan summaries."""
+        with self.get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute("SELECT * FROM integrity_scans ORDER BY id DESC LIMIT ?", (limit,))
+            rows = cursor.fetchall()
+            return [dict(row) for row in rows]
+
+    def get_integrity_scan_results(self, scan_id: int) -> List[Dict[str, Any]]:
+        """Retrieves detailed file result records for a given scan_id."""
+        with self.get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute("SELECT * FROM integrity_results WHERE scan_id = ? ORDER BY id ASC", (scan_id,))
+            rows = cursor.fetchall()
+            return [dict(row) for row in rows]
+
+    # Access Scan Persistence Operations
+    def save_access_scan(self, summary) -> int:
+        """Saves access scan summary and file result records to SQLite database."""
+        with self.get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute("""
+                INSERT INTO access_scans (
+                    target_path, timestamp, total_files, readable_count, writable_count,
+                    read_write_count, read_only_count, inaccessible_count, unknown_count,
+                    total_bytes, duration
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """, (
+                summary.target_path, summary.timestamp, summary.total_files,
+                summary.readable_count, summary.writable_count, summary.read_write_count,
+                summary.read_only_count, summary.inaccessible_count, summary.unknown_count,
+                summary.total_bytes, summary.duration
+            ))
+            scan_id = cursor.lastrowid
+
+            for res in summary.results:
+                cursor.execute("""
+                    INSERT INTO access_results (
+                        scan_id, file_path, file_name, file_size, readable, writable,
+                        directory_writable, status, reason, checked_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """, (
+                    scan_id, res.path, res.file_name, res.file_size,
+                    1 if res.readable else 0, 1 if res.writable else 0,
+                    1 if res.directory_writable else 0, res.status_value,
+                    res.reason, res.checked_at
+                ))
+
+            conn.commit()
+            return scan_id
+
+    def get_access_scans(self, limit: int = 50) -> List[Dict[str, Any]]:
+        """Retrieves recent access scan summaries."""
+        with self.get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute("SELECT * FROM access_scans ORDER BY id DESC LIMIT ?", (limit,))
+            rows = cursor.fetchall()
+            return [dict(row) for row in rows]
+
 

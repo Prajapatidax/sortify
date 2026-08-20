@@ -1,403 +1,82 @@
-# Sortify 🗂️
+# Sortify v2.0.5 — AI-Powered Smart File Organizer & Access Checker
 
-### AI-Ready Smart File Organizer for Desktop
-
-Sortify is a production-ready, thread-safe desktop application built with **Python 3.12+** and **PySide6 (Qt6)**. It automatically organizes files into dynamic, categorized directory trees based on file type, extension, metadata, and optional AI classification.
-
-Sortify is designed to be **fast, private, offline-first, and extensible**, with features such as duplicate detection, instant search, real-time folder monitoring, operation history, and an extensible AI plugin architecture.
+Sortify is a production-ready, thread-safe desktop application built with **Python 3.12+** and **PySide6 (Qt6)**. It automatically organizes files into dynamic, categorized directory trees, verifies structural integrity, inspects read/write file access permissions non-destructively, and detects duplicates.
 
 ---
 
 ## 📚 Documentation Index
 
-For in-depth documentation on architecture, design tokens, operational mechanics, and contributing guidelines:
+For in-depth documentation on architecture, design tokens, operational mechanics, and contributing guidelines, explore the dedicated documentation guides:
 
-* 📖 **[HOW_IT_WORKS.md](HOW_IT_WORKS.md)** — Detailed User Guide covering File Scanning, Categorization Rules, SHA-256 Duplicate Hashing, Instant Search, 1-Click Undo, Real-time Watchdog, and Settings.
-* 🏗 **[DESIGN.md](DESIGN.md)** — System Architecture, Layered N-Tier Design, Multi-Threading Concurrency, SQLite Schema, and Path Traversal Security.
-* 🎨 **[LAYOUT.md](LAYOUT.md)** — UI Layout Hierarchy, Windows 11 Fluent HSL Design Tokens, QSS Stylesheets, Dark & Light Theme Engine, and Visual Design Principles.
-* 🤝 **[CONTRIBUTING.md](CONTRIBUTING.md)** — Developer Guide for extending file categories, building AI plugins, and running automated tests.
-
----
-
-## 🌟 Key Features
-
-* **Multi-File & Folder Organization** — Automatically sort files into category subdirectories such as `Programming/Python`, `Images/PNG`, and `Documents/PDF`.
-* **Move or Copy Mode** — Choose whether files should be moved or copied.
-* **Modern Windows 11 Fluent UI** — Dark & Light themes with responsive layouts and smooth interactions.
-* **Instant Search Engine** — Search files by name, category, extension, and fuzzy matching using RapidFuzz.
-* **SHA-256 Duplicate Finder** — Efficient two-pass duplicate detection using file size filtering followed by chunked SHA-256 hashing.
-* **Safe Duplicate Cleanup** — Delete duplicate files using the system recycle bin through `send2trash`.
-* **Operation History & 1-Click Undo** — Restore previously organized files through the built-in history system.
-* **Real-Time Folder Monitoring** — Automatically organize newly created files using Watchdog.
-* **Extensible AI Plugin Architecture** — Architecture ready for OCR, image classification, automatic tagging, and LLM-powered naming.
-* **100% Offline & Private** — No cloud dependency. Files and metadata remain on the user's device.
+- 📖 **[HOW_IT_WORKS.md](HOW_IT_WORKS.md):** Detailed User Guide & Operational Manual covering File Scanning, Categorization, Integrity Checking, File Access & Permission Checking, SHA-256 Hashing, Instant Search, 1-Click Undo, Watchdog, and Settings.
+- 🏗 **[DESIGN.md](DESIGN.md):** System Architecture, Access Checker Engine (`core/access/`), Centralized Format Registry, Concurrency (`QThread`), SQLite Schema, and Security Guarantees.
+- 🎨 **[LAYOUT.md](LAYOUT.md):** UI Layout Hierarchy, Windows 11 Fluent HSL Aesthetic Tokens, QSS Stylesheets, Access Checker Page specs, Dark & Light Mode Theme Engine.
+- 🤝 **[CONTRIBUTING.md](CONTRIBUTING.md):** Developer Guide on extending custom file categories, building format-specific integrity validators, writing custom access inspectors, creating AI plugins (`BasePlugin`), and running unit tests.
 
 ---
 
-# 🚀 Quick Start
+## 🌟 Key Features (v2.0.5)
 
-## Prerequisites
-
-Make sure you have:
-
-* Python **3.12 or newer**
-* Git
-* Windows / Linux / macOS
-
-Check your Python version:
-
-```bash
-python --version
-```
-
----
-
-## 1. Clone the Repository
-
-Clone Sortify directly from GitHub:
-
-```bash
-git clone https://github.com/Prajapatidax/sortify.git
-```
-
-Move into the project directory:
-
-```bash
-cd sortify
-```
+* **Multi-File & Folder Organization:** Sort files automatically into category subdirectories (`Programming/Python`, `Images/PNG`, `Documents/PDF`, etc.) in **Move** or **Copy** mode.
+* **🔑 File Read & Write Access Checker:** Check single files, multiple selected files, or entire folder trees recursively to determine file readability, writeability, and directory creation access (`READ_WRITE`, `READ_ONLY`, `WRITABLE`, `READABLE`, `INACCESSIBLE`, `UNKNOWN`).
+* **🔒 100% Non-Destructive Write Inspection:** Target user files are **NEVER** modified, appended to, truncated, or renamed! Proves writeability via safe update handle tests (`r+b`) or collision-resistant temporary directory probes (`.sortify_access_test_<uuid>.tmp`). SHA-256 content hashes remain 100% identical before and after access checks.
+* **🛡️ Advanced Universal Integrity Checker:** Zero-false-unsupported integrity engine. Eliminates false `UNSUPPORTED` outcomes for `.zip`, `.tsx`, `.wasm`, `.svg`, `.db`, `.pkl`, `.exe`, `.iso`, `.bin`, `.log`, `.ldb`, `.scss`, and 70+ developer/media file formats.
+* **Modern Windows 11 Fluent UI:** Dark & Light themes (`Zinc 900` / `Slate 50`), responsive layout grids, smooth hover animations, status color badges, interactive summary stat cards, and HSL custom QSS aesthetics.
+* **Instant Search Engine:** Rapid local file search supporting string queries, category filtering, and fuzzy string matching (`RapidFuzz`).
+* **SHA-256 Duplicate Finder:** Two-pass duplicate scanner filtering files by size first, then calculating 64KB chunked SHA-256 cryptographic hashes.
+* **Recycle Bin Cleanup:** Delete selected duplicate copies safely using `send2trash`.
+* **Operation History & 1-Click Undo:** Track all moved files in an embedded SQLite database with single-click restore capabilities.
+* **Real-time Folder Watchdog:** Background directory monitoring service that automatically categorizes incoming files.
+* **Extensible AI Plugin Architecture:** Modular plugin system ready for OCR, AI Image Classification, Tagging, and LLM naming modules.
+* **100% Offline & Private:** Zero cloud dependencies; all databases, integrity scans, access checks, searches, and operations run locally on your device.
 
 ---
 
-## 2. Create a Virtual Environment
+## 🔒 100% Local & Offline
 
-It is recommended to use a virtual environment.
-
-### Windows
-
-```bash
-python -m venv venv
-venv\Scripts\activate
-```
-
-### Linux / macOS
-
-```bash
-python3 -m venv venv
-source venv/bin/activate
-```
-
----
-
-## 3. Install Dependencies
-
-```bash
-pip install -r requirements.txt
-```
-
----
-
-## 4. Run Sortify
-
-```bash
-python app.py
-```
-
-Sortify should now launch on your desktop.
-
----
-
-# 🗂️ How Sortify Works
-
-Suppose you have:
-
-```text
-Downloads/
-
-index.html
-style.css
-script.py
-app.php
-photo.jpg
-logo.png
-resume.pdf
-song.mp3
-video.mp4
-```
-
-Sortify automatically organizes them into:
-
-```text
-Downloads/
-
-├── Programming/
-│   ├── HTML/
-│   │   └── index.html
-│   │
-│   ├── CSS/
-│   │   └── style.css
-│   │
-│   ├── Python/
-│   │   └── script.py
-│   │
-│   └── PHP/
-│       └── app.php
-│
-├── Images/
-│   ├── JPG/
-│   │   └── photo.jpg
-│   │
-│   └── PNG/
-│       └── logo.png
-│
-├── Documents/
-│   └── PDF/
-│       └── resume.pdf
-│
-├── Audio/
-│   └── MP3/
-│       └── song.mp3
-│
-└── Videos/
-    └── MP4/
-        └── video.mp4
-```
-
-The folder structure is created automatically when required.
-
----
-
-# 🔍 Supported File Categories
-
-### Programming
-
-```text
-Python
-Java
-C
-C++
-C#
-HTML
-CSS
-JavaScript
-TypeScript
-PHP
-React
-Vue
-Go
-Rust
-Swift
-Kotlin
-Dart
-```
-
-### Images
-
-```text
-PNG
-JPG
-JPEG
-GIF
-WEBP
-SVG
-BMP
-ICO
-TIFF
-RAW
-```
-
-### Videos
-
-```text
-MP4
-AVI
-MOV
-MKV
-WMV
-FLV
-```
-
-### Audio
-
-```text
-MP3
-AAC
-WAV
-FLAC
-OGG
-```
-
-### Documents
-
-```text
-PDF
-DOC
-DOCX
-TXT
-RTF
-ODT
-```
-
-### Spreadsheets
-
-```text
-XLSX
-CSV
-ODS
-```
-
-### Presentations
-
-```text
-PPT
-PPTX
-```
-
-### Archives
-
-```text
-ZIP
-RAR
-7Z
-TAR
-GZ
-```
-
-### Other
-
-```text
-EXE
-MSI
-APK
-ISO
-TTF
-OTF
-JSON
-XML
-YAML
-SQL
-ENV
-LOG
-MD
-```
-
----
-
-# 🏗️ Project Architecture
-
-```text
-sortify/
-│
-├── .gitignore
-├── README.md
-├── HOW_IT_WORKS.md
-├── DESIGN.md
-├── LAYOUT.md
-├── CONTRIBUTING.md
-│
-├── app.py
-├── config.py
-├── requirements.txt
-│
-├── database.db
-├── settings.json
-│
-├── logs/
-│   └── application.log
-│
-├── history/
-│
-├── assets/
-│
-├── core/
-│   ├── models.py
-│   ├── database.py
-│   ├── settings.py
-│   ├── utils.py
-│   ├── organizer.py
-│   ├── duplicates.py
-│   ├── search.py
-│   ├── watchdog_engine.py
-│   └── plugins.py
-│
-└── ui/
-    ├── main_window.py
-    ├── sidebar.py
-    ├── toolbar.py
-    ├── theme.py
-    ├── dashboard.py
-    └── pages.py
-```
-
----
-
-# 🔐 Privacy
-
-Sortify is designed with a **local-first architecture**.
-
-Your files are not uploaded to a remote server.
-
-The application performs:
+Your files are never uploaded to a remote server. The application performs:
 
 * File scanning locally
-* Searching locally
+* Integrity verification locally
+* Read & Write Access checking locally
+* File searching locally
 * Duplicate detection locally
 * File organization locally
 * SQLite operations locally
 * Watchdog monitoring locally
 
-No cloud account is required.
-
 ---
 
-# 🤖 AI-Ready Architecture
+## 🚀 Quick Start Guide
 
-The current core system does not require AI.
+### Prerequisites
+- Python 3.12+
 
-However, Sortify includes an extensible plugin architecture for future AI functionality.
-
-Planned possibilities include:
-
-* 🖼️ AI Image Classification
-* 🔎 Semantic File Search
-* 📄 OCR
-* 🏷️ Automatic File Tagging
-* 📝 AI File Naming
-* 👤 Face-based Image Organization
-* 📑 Document Classification
-* 🧠 LLM-powered Organization Suggestions
-
-These capabilities can be added as independent plugins without rewriting the core organizer.
-
----
-
-# 🛠️ Development
+### 1. Installation
 
 Clone the repository:
-
 ```bash
 git clone https://github.com/Prajapatidax/sortify.git
 cd sortify
 ```
 
-Create the virtual environment:
-
+Create virtual environment:
 ```bash
 python -m venv venv
 ```
 
 Activate it:
-
 ```bash
-venv\Scripts\activate
+venv\Scripts\activate      # Windows
+source venv/bin/activate    # Linux / macOS
 ```
 
 Install dependencies:
-
 ```bash
 pip install -r requirements.txt
 ```
 
-Run:
+### 2. Launch Application
 
 ```bash
 python app.py
@@ -405,76 +84,107 @@ python app.py
 
 ---
 
-# 🧪 Testing
+## 🧪 Testing
 
-Run the test suite:
-
-```bash
-pytest
-```
-
-For verbose output:
+Run the full test suite:
 
 ```bash
-pytest -v
+# Run organizer test suite
+python tests/test_organizer.py
+
+# Run search engine test suite
+python tests/test_search.py
+
+# Run duplicate finder test suite
+python tests/test_duplicates.py
+
+# Run access checker test suite
+python tests/test_access_checker.py
+
+# Run database manager test suite
+python tests/test_database.py
+
+# Run settings manager test suite
+python tests/test_settings.py
+
+# Run core utilities test suite
+python tests/test_utils.py
+
+# Run format expansion & integrity test suites
+python tests/test_format_expansion.py
+python tests/test_integrity_advanced.py
+python tests/test_integrity.py
 ```
 
 ---
 
-# 🤝 Contributing
+## 📁 Directory Architecture
 
-Contributions are welcome!
-
-If you want to improve Sortify:
-
-1. Fork the repository.
-2. Create a new branch.
-3. Make your changes.
-4. Add or update tests.
-5. Commit your changes.
-6. Push your branch.
-7. Create a Pull Request.
-
-For detailed contribution guidelines, see:
-
-**[CONTRIBUTING.md](CONTRIBUTING.md)**
+```
+sortify/
+├── README.md                   # Main documentation landing page (v2.0.5)
+├── HOW_IT_WORKS.md             # Comprehensive User Manual & Operational Guide
+├── DESIGN.md                   # System Architecture & Technical Design Document
+├── LAYOUT.md                   # UI Layout Hierarchy & HSL QSS Styling System
+├── CONTRIBUTING.md             # Developer setup, integrity & access checker guide
+├── app.py                      # Main Application Entry Point (v2.0.5)
+├── config.py                   # Global constants, extensions & category mappings
+├── requirements.txt            # Python dependencies
+├── database.db                 # Embedded SQLite database (history, stats, integrity & access scans)
+├── settings.json               # Persistent application settings
+├── core/                       # Business Logic Layer
+│   ├── models.py               # Data Models & Data Classes
+│   ├── database.py             # SQLite helper & schema management
+│   ├── settings.py             # Thread-safe JSON settings engine
+│   ├── utils.py                # Logger, path safety, and byte formatters
+│   ├── organizer.py            # Scanner, organizer & undo engine
+│   ├── duplicates.py           # SHA256 duplicate hashing & send2trash engine
+│   ├── search.py               # Instant search & RapidFuzz engine
+│   ├── watchdog_engine.py      # Background folder observer
+│   ├── plugins.py              # Extensible AI plugin manager
+│   ├── access/                 # File Read & Write Access Engine
+│   └── integrity/              # Advanced File & Folder Integrity Engine
+├── ui/                         # Presentation Layer (PySide6 GUI)
+│   ├── main_window.py          # Main Window Shell Container
+│   ├── sidebar.py              # Navigation Sidebar
+│   ├── toolbar.py              # Header Toolbar with theme switcher
+│   ├── theme.py                # Fluent Dark & Light PySide6 QSS engine
+│   ├── dashboard.py            # Overview Dashboard view
+│   ├── integrity_page.py       # Advanced File & Folder Integrity Checker View
+│   ├── access_page.py          # File Read & Write Access Checker View
+│   └── pages.py                # Sub-page views (Organize, Search, Duplicates, History, Stats, Settings, About)
+└── tests/                      # Test Suite (100% PASS)
+    ├── test_organizer.py           # File organization & undo tests
+    ├── test_search.py              # Instant & fuzzy search tests
+    ├── test_duplicates.py          # Cryptographic duplicate finder tests
+    ├── test_access_checker.py      # Non-destructive access checker tests
+    ├── test_database.py            # SQLite database schema & history tests
+    ├── test_settings.py            # Settings persistence & fallback tests
+    ├── test_utils.py               # Utility, security & path safety tests
+    ├── test_integrity.py           # Baseline integrity tests
+    ├── test_integrity_advanced.py  # Advanced integrity tests
+    └── test_format_expansion.py    # Format Expansion tests
+```
 
 ---
 
-# 📄 License
+## 📄 License
 
 This project is open source. See the repository license for details.
 
 ---
 
-# 👨‍💻 Developer
+## 👨‍💻 Developer
 
 ### Dax Prajapati
 
 Computer Engineering Student & Developer
 
-🌐 **Website:**
-https://prajapatidax.co.in
-
-💼 **LinkedIn:**
-https://www.linkedin.com/in/dax-prajapati1707
-
-🐙 **GitHub:**
-https://github.com/Prajapatidax
-
-📦 **Sortify Repository:**
-https://github.com/Prajapatidax/sortify
+🌐 **Website:** [https://prajapatidax.co.in](https://prajapatidax.co.in)  
+💼 **LinkedIn:** [https://www.linkedin.com/in/dax-prajapati1707](https://www.linkedin.com/in/dax-prajapati1707)  
+🐙 **GitHub:** [https://github.com/Prajapatidax](https://github.com/Prajapatidax)  
+📦 **Sortify Repository:** [https://github.com/Prajapatidax/sortify](https://github.com/Prajapatidax/sortify)  
 
 ---
 
-## ⭐ Support the Project
-
-If you find **Sortify** useful, consider giving the repository a ⭐ on GitHub.
-
-Your support helps the project grow and motivates further development.
-
----
-
-### Sortify
-
-> **Organize everything. Automatically.** 🗂️
+> **Sortify v2.0.5** — *Stability & Bug Fix Release.* 🛡️🔑🗂️
