@@ -1,62 +1,119 @@
-# Sortify v2.0.5 — System Design & Architecture Document
+# Sortify v3.0.0 — System Design & Architecture Document
 
-Sortify is a production-ready, thread-safe desktop application built with Python 3.12+ and PySide6 (Qt6). This document details the software architecture, design principles, access checker engine, modular integrity validators, concurrency model, data persistence schema, and security guarantees.
+Sortify is a production-ready desktop and web hybrid application built with **Python 3.12+**, **PySide6 (Qt6)**, and a dedicated **Cloud Web Application**. This document details the software architecture, process lifecycle management, Supabase Cloud Storage, Razorpay payment processing, HMAC-SHA256 signature verification, JSZip preservation engine, concurrency model, data persistence schema, and security guarantees.
 
 ---
 
 ## 🏗 Architecture Overview
 
-Sortify adopts a strict **Layered Architecture (N-Tier)** decoupling presentation from business logic and data storage.
-
-```
-                    ┌─────────────────────────────────────────┐
-                    │            Presentation Layer           │
-                    │   PySide6 UI (Widgets, QSS, Animations)  │
-                    └────────────────────┬────────────────────┘
-                                         │  Signals & Slots
-                                         ▼
-                    ┌─────────────────────────────────────────┐
-                    │           Concurrency Layer             │
-                    │   QThread Workers (Non-Blocking Tasks)  │
-                    └────────────────────┬────────────────────┘
-                                         │  Direct Calls
-                                         ▼
-                    ┌─────────────────────────────────────────┐
-                    │            Business Logic Layer         │
-                    │ Organizer, Access Engine, Integrity     │
-                    └────────────────────┬────────────────────┘
-                                         │
-       ┌───────────────────┼─────────────────────┼────────────────────┐
-       ▼                   ▼                     ▼                    ▼
-┌───────────────┐ ┌───────────────────┐ ┌──────────────────┐ ┌─────────────────┐
-│ SQLite DB     │ │ ACCESS CHECKER    │ │ FORMAT REGISTRY  │ │ Plugin Layer    │
-│ (access_scans)│ │ (core/access/)    │ │ & Type Detector  │ │ (BasePlugin AI) │
-└───────────────┘ └───────────────────┘ └──────────────────┘ └─────────────────┘
+```text
+                         SORTIFY
+                            │
+             ┌──────────────┴──────────────┐
+             │                             │
+             ▼                             ▼
+      SORTIFY DESKTOP                SORTIFY CLOUD
+        Windows App                    Web App
+             │                             │
+             │                       ┌─────┴─────┐
+             │                       │           │
+             │                    Supabase    Razorpay
+             │                       │
+             │             ┌─────────┼─────────┐
+             │             │         │         │
+             │            Auth       DB      Storage
+             │             │         │         │
+             │          Native      RLS      Private
+             │
+             └────── Local Only (100% Free & Offline)
 ```
 
 ---
 
-## 🧩 Core Components & Modules (v2.0.5)
+## 🔒 Security & Credential Isolation Architecture
 
-### 1. Presentation Layer (`ui/`)
-- **[main_window.py](file:///d:/DAX/Sortify/ui/main_window.py):** Main window shell container holding sidebar navigation, header toolbar, stacked page view (`QStackedWidget`), and status bar.
-- **[sidebar.py](file:///d:/DAX/Sortify/ui/sidebar.py):** Windows 11 Fluent navigation sidebar.
-- **[access_page.py](file:///d:/DAX/Sortify/ui/access_page.py):** File Read & Write Access Checker view featuring Drag & Drop, non-blocking `AccessWorker` (`QThread`), interactive summary metric cards, status filter pills, results table, inspector details panel, and report exporters (`CSV`, `JSON`, `TXT`).
-- **[integrity_page.py](file:///d:/DAX/Sortify/ui/integrity_page.py):** Advanced Integrity Checker view.
+```text
+                 SORTIFY
+                    │
+          ┌─────────┴─────────┐
+          │                   │
+       DESKTOP              BROWSER
+          │                   │
+          └─────────┬─────────┘
+                    │
+               BACKEND (web/server.py)
+                    │
+               ┌────┴────┐
+               │ web/.env│
+               │         │
+               ├─ Supabase Service Role Key
+               └─ Razorpay Secret
+```
 
-### 2. Core Business Engine (`core/`)
-- **[database.py](file:///d:/DAX/Sortify/core/database.py):** Thread-safe SQLite database interface with connection pool locking.
-- **[organizer.py](file:///d:/DAX/Sortify/core/organizer.py):** File organization scanner, move/copy engine, and 1-click undo.
-- **[duplicates.py](file:///d:/DAX/Sortify/core/duplicates.py):** 2-pass size pre-filtering and 64KB chunked SHA-256 duplicate finder.
-- **[search.py](file:///d:/DAX/Sortify/core/search.py):** Instant search & RapidFuzz fuzzy search engine.
-- **[access/](file:///d:/DAX/Sortify/core/access/):** Non-destructive read/write access inspector engine.
-- **[integrity/](file:///d:/DAX/Sortify/core/integrity/):** 70+ format structural integrity validator engine.
+### 1. Private Secrets (Strictly Backend-Only)
+The following credentials exist **only on the server/backend environment** and are never exposed to the desktop client or browser JavaScript:
+- `SUPABASE_SERVICE_ROLE_KEY`: Used only for server-side administrative jobs and storage cleanup.
+- `RAZORPAY_KEY_SECRET`: Used exclusively on the backend to verify HMAC-SHA256 signatures (`order_id|payment_id`).
+
+### 2. Public Configuration Whitelist
+The browser frontend only receives safe public configuration from `GET /api/config`:
+```json
+{
+  "supabase_url": "https://<ref>.supabase.co",
+  "supabase_anon_key": "eyJ...",
+  "storage_bucket": "sortify-files",
+  "razorpay_key_id": "rzp_test_...",
+  "base_price_inr": 100.0,
+  "daily_extension_rate": 0.10,
+  "max_storage_days": 30
+}
+```
 
 ---
 
-## 🔒 Security & Non-Destructive Guarantees
+## 🧩 Cloud Subsystem Components
 
-1. **Target User File Preservation:** Writeability checks **NEVER** modify, append to, truncate, or rename target user files. SHA-256 content digests remain 100% identical before and after checks.
-2. **Directory Creation Probes:** Directory writeability is verified using temporary collision-resistant test files (`.sortify_access_test_<uuid>.tmp`) flushed and unlinked immediately.
-3. **Symlink Protection:** Symlink traversal is disabled by default (`follow_symlinks=False`). Broken symlinks return `INACCESSIBLE`.
-4. **Protected System Directory Exclusion:** Recursion automatically skips OS system directories (`C:\Windows`, `C:\Program Files`, `$Recycle.Bin`, `.git`, `.venv`).
+### 1. `CloudServerManager` (`core/cloud_server_manager.py`)
+- **Lazy Subprocess Spawner:** Spawns `sys.executable web/server.py` on demand when the user clicks Temporary Cloud Storage.
+- **Port Conflict Discovery:** Checks whether default port 5000 is open or bound. Reuses if already our server; dynamically selects the next available port if occupied by a foreign process.
+- **Double-Start Concurrency Guard:** State machine (`NOT_RUNNING`, `STARTING`, `RUNNING`, `FAILED`, `STOPPING`) prevents duplicate process creation on rapid clicks.
+- **Asynchronous PySide6 Launcher (`CloudServerLauncherWorker`):** Runs readiness polling on a background `QThread` without freezing the GUI.
+- **Graceful Process Shutdown:** Hooked to `MainWindow.closeEvent` and `atexit` in `app.py` to terminate the child server process when Sortify exits.
+
+### 2. `CloudWebBackend` (`web/server.py`)
+- REST APIs:
+  - `GET /api/health`: Lightweight health check probe.
+  - `GET /api/config`: Returns public client configuration.
+  - `POST /api/payment/create-order`: Calculates server-authoritative price and creates Razorpay Order.
+  - `POST /api/payment/verify`: Verifies Razorpay HMAC-SHA256 signature using `RAZORPAY_KEY_SECRET`.
+  - `POST /api/upload/complete`: Registers file metadata in `public.cloud_files`.
+  - `GET /api/files`: Lists active cloud files for authenticated user.
+  - `GET /api/files/{id}/download-url`: Generates signed download URL valid for 1 hour.
+  - `POST /api/files/{id}/extend`: Purchases additional storage duration up to 30 days max.
+  - `DELETE /api/files/{id}`: Deletes file from Supabase storage and database.
+  - `GET /api/stats`: Returns user storage statistics.
+- **Background Expiration Cleaner:** Hourly background thread that deletes expired storage objects and soft-deletes DB records.
+
+### 3. `Frontend SPA` (`web/public/`)
+- Single-page application built with modern HTML5, CSS3, and JavaScript.
+- Uses `JSZip` in browser to compress entire directory structures (`MyProject/src/...`) before upload, eliminating server disk consumption.
+- Integrates standard Razorpay Checkout JS modal.
+
+---
+
+## 🗄 Database Schema & PostgreSQL Migrations
+
+### Tables (`migrations/001_cloud_storage_schema.sql`):
+1. `public.profiles`: Stores user metadata (`id`, `email`, `display_name`, `storage_used`, `created_at`).
+2. `public.cloud_files`: Stores cloud file metadata (`id`, `user_id`, `original_name`, `storage_path`, `file_size`, `is_zip`, `expires_at`, `status`, `sha256`).
+3. `public.payments`: Stores payment records (`id`, `user_id`, `razorpay_order_id`, `razorpay_payment_id`, `razorpay_signature`, `amount`, `status`).
+4. `public.storage_entitlements`: Stores duration entitlements (`id`, `user_id`, `cloud_file_id`, `amount_paid`, `storage_days`, `expires_at`, `status`).
+
+---
+
+## ⚡ Concurrency & Thread Safety
+1. **Local Desktop (PySide6):**
+   - Background `QThread` workers for File Organizing, Duplicate Hashing, Integrity Scans, and Server Launching.
+   - Zero GUI freezes or unresponsive application states.
+2. **Cloud Web Server:**
+   - Multi-threaded Python HTTP Server with background expiration sweep thread.

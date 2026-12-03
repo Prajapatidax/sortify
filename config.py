@@ -7,23 +7,35 @@ from pathlib import Path
 
 # App Metadata
 APP_NAME = "Sortify"
-APP_VERSION = "2.0.5"
+APP_VERSION = "3.0.0"
 APP_AUTHOR = "Sortify Engineering Team"
 APP_DESCRIPTION = "AI-Powered Smart File Organizer for Desktop"
+
+# Cloud Web Portal Host & Port
+_raw_host = os.getenv("CLOUD_SERVER_HOST", "127.0.0.1")
+if "://" in _raw_host:
+    from urllib.parse import urlparse
+    CLOUD_SERVER_HOST = urlparse(_raw_host).hostname or "127.0.0.1"
+else:
+    CLOUD_SERVER_HOST = _raw_host.split(":")[0] if ":" in _raw_host else _raw_host
+CLOUD_SERVER_PORT = int(os.getenv("CLOUD_SERVER_PORT", "5000"))
+CLOUD_PORTAL_URL = os.getenv("CLOUD_PORTAL_URL", f"http://{CLOUD_SERVER_HOST}:{CLOUD_SERVER_PORT}")
 
 # Paths Configuration
 BASE_DIR = Path(__file__).parent.resolve()
 LOGS_DIR = BASE_DIR / "logs"
+CLOUD_LOG_PATH = LOGS_DIR / "cloud_server.log"
 HISTORY_DIR = BASE_DIR / "history"
 ASSETS_DIR = BASE_DIR / "assets"
 ICONS_DIR = ASSETS_DIR / "icons"
 THEMES_DIR = ASSETS_DIR / "themes"
 RESOURCES_DIR = BASE_DIR / "resources"
 DB_PATH = BASE_DIR / "database.db"
+CLOUD_STORAGE_DIR = BASE_DIR / "cloud_storage"
 SETTINGS_PATH = BASE_DIR / "settings.json"
 
 # Create required directories automatically
-for directory in [LOGS_DIR, HISTORY_DIR, ASSETS_DIR, ICONS_DIR, THEMES_DIR, RESOURCES_DIR]:
+for directory in [LOGS_DIR, HISTORY_DIR, ASSETS_DIR, ICONS_DIR, THEMES_DIR, RESOURCES_DIR, CLOUD_STORAGE_DIR]:
     directory.mkdir(parents=True, exist_ok=True)
 
 # Comprehensive File Category Mappings
@@ -142,43 +154,47 @@ DEFAULT_SETTINGS = {
     "safe_overwrite": True,           # Rename duplicate target files: file (1).png
 }
 
-# Theme Color Definitions (Windows 11 Fluent HSL Aesthetics)
+# Theme Color Definitions (Google One / Material 3 Design System)
 DARK_PALETTE = {
-    "bg_main": "#18181b",             # Zinc 900
-    "bg_sidebar": "#0f0f11",          # Darker Zinc
-    "bg_card": "#27272a",             # Zinc 800
-    "bg_card_hover": "#3f3f46",       # Zinc 700
-    "bg_input": "#27272a",
-    "text_main": "#f4f4f5",           # Zinc 100
-    "text_muted": "#a1a1aa",          # Zinc 400
-    "text_dim": "#71717a",            # Zinc 500
-    "accent": "#6366f1",              # Indigo 500
-    "accent_hover": "#4f46e5",        # Indigo 600
-    "accent_gradient": "qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #6366f1, stop:1 #8b5cf6)",
-    "border": "#3f3f46",
-    "border_subtle": "#27272a",
-    "success": "#10b981",
-    "warning": "#f59e0b",
-    "danger": "#ef4444",
-    "info": "#06b6d4",
+    "bg_main": "#121212",             # Material 3 Dark Surface
+    "bg_sidebar": "#1e1e1e",          # Material 3 Dark Container
+    "bg_card": "#1e1e1e",             # Google One Dark Card
+    "bg_card_hover": "#2d3135",       # Google One Dark Card Hover
+    "bg_input": "#2d3135",            # Google Dark Input Pill
+    "text_main": "#e8eaed",           # Google One Text Primary
+    "text_muted": "#9aa0a6",          # Google One Text Secondary
+    "text_dim": "#80868b",            # Google One Text Muted
+    "accent": "#8ab4f8",              # Google Blue (Dark mode)
+    "accent_hover": "#aecbfa",        # Google Blue Lighter
+    "accent_gradient": "qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #8ab4f8, stop:0.35 #f28b82, stop:0.65 #fdd663, stop:1 #81c995)",
+    "sidebar_active": "rgba(138, 180, 248, 0.15)",
+    "border": "#3c4043",              # Google Dark Border
+    "border_subtle": "#2d3135",
+    "success": "#81c995",             # Google Green Dark
+    "warning": "#fdd663",             # Google Yellow Dark
+    "danger": "#f28b82",              # Google Red Dark
+    "info": "#8ab4f8",                # Google Blue Dark
 }
 
 LIGHT_PALETTE = {
-    "bg_main": "#f8fafc",            # Slate 50
-    "bg_sidebar": "#ffffff",         # Pure White
-    "bg_card": "#ffffff",            # White Card
-    "bg_card_hover": "#f1f5f9",      # Slate 100
-    "bg_input": "#f1f5f9",
-    "text_main": "#0f172a",          # Slate 900
-    "text_muted": "#64748b",         # Slate 500
-    "text_dim": "#94a3b8",           # Slate 400
-    "accent": "#4f46e5",             # Indigo 600
-    "accent_hover": "#4338ca",       # Indigo 700
-    "accent_gradient": "qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #4f46e5, stop:1 #7c3aed)",
-    "border": "#e2e8f0",
-    "border_subtle": "#f1f5f9",
-    "success": "#059669",
-    "warning": "#d97706",
-    "danger": "#dc2626",
-    "info": "#0891b2",
+    "bg_main": "#f8fafd",             # Google One Light Surface
+    "bg_sidebar": "#ffffff",          # Pure White Sidebar
+    "bg_card": "#ffffff",             # White Card
+    "bg_card_hover": "#f1f3f4",       # Google Hover State
+    "bg_input": "#f1f3f4",            # Google Drive Pill Input
+    "text_main": "#202124",           # Google Text Primary
+    "text_muted": "#5f6368",          # Google Text Secondary
+    "text_dim": "#80868b",            # Google Text Muted
+    "accent": "#1a73e8",              # Google Blue
+    "accent_hover": "#1557b0",        # Google Blue Darker
+    "accent_gradient": "qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #4285f4, stop:0.35 #ea4335, stop:0.65 #fbbc04, stop:1 #34a853)",
+    "sidebar_active": "#e8f0fe",       # Google Active Pill Light
+    "border": "#dadce0",              # Google Border Light
+    "border_subtle": "#f1f3f4",
+    "success": "#34a853",             # Google Green
+    "warning": "#fbbc04",             # Google Yellow
+    "danger": "#ea4335",              # Google Red
+    "info": "#4285f4",                # Google Blue
 }
+
+

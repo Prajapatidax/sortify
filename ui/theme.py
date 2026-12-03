@@ -1,11 +1,11 @@
 """
-Sortify - Theme Engine & QSS Stylesheets (Windows 11 Fluent Design)
+Sortify - Theme Engine & QSS Stylesheets (Google One / Material 3 Design System)
 """
 
 from config import DARK_PALETTE, LIGHT_PALETTE
 
 class ThemeEngine:
-    """Generates PySide6 QSS stylesheets for Dark and Light modes."""
+    """Generates PySide6 QSS stylesheets for Dark and Light modes based on Google One design."""
 
     @staticmethod
     def get_stylesheet(mode: str = "Dark") -> str:
@@ -16,7 +16,7 @@ class ThemeEngine:
         QWidget {{
             background-color: {p["bg_main"]};
             color: {p["text_main"]};
-            font-family: 'Segoe UI', 'Inter', -apple-system, sans-serif;
+            font-family: 'Inter', 'Segoe UI', -apple-system, sans-serif;
             font-size: 13px;
             selection-background-color: {p["accent"]};
             selection-color: #ffffff;
@@ -46,18 +46,18 @@ class ThemeEngine:
             height: 0px;
         }}
 
-        /* Cards & Container Panes */
+        /* Cards & Container Panes (Google One Rounded Cards) */
         QFrame[class="card"] {{
             background-color: {p["bg_card"]};
             border: 1px solid {p["border"]};
-            border-radius: 12px;
-            padding: 16px;
+            border-radius: 16px;
+            padding: 18px;
         }}
         QFrame[class="card"]:hover {{
             border: 1px solid {p["accent"]};
         }}
 
-        /* Sidebar Styling */
+        /* Sidebar Styling (Google Drive / Workspace Pill Navigation) */
         QFrame#SidebarFrame {{
             background-color: {p["bg_sidebar"]};
             border-right: 1px solid {p["border"]};
@@ -66,80 +66,103 @@ class ThemeEngine:
         QPushButton#NavButton {{
             background-color: transparent;
             color: {p["text_muted"]};
-            border: none;
-            border-radius: 8px;
-            padding: 10px 16px;
+            border: 1px solid transparent;
+            border-radius: 18px;
+            padding: 10px 18px;
             text-align: left;
-            font-weight: 500;
+            font-weight: 600;
             font-size: 13px;
         }}
         QPushButton#NavButton:hover {{
             background-color: {p["bg_card_hover"]};
             color: {p["text_main"]};
         }}
-        QPushButton#NavButton[active="true"] {{
-            background-color: {p["accent"]};
-            color: #ffffff;
-            font-weight: 600;
+        QPushButton#NavButton[active="true"], QPushButton#NavButton:checked {{
+            background-color: {p["sidebar_active"]};
+            color: {p["accent"]};
+            font-weight: 700;
+            border: 1px solid {p["accent"]}33;
         }}
 
         /* Header Toolbar */
         QFrame#HeaderToolbar {{
             background-color: {p["bg_sidebar"]};
             border-bottom: 1px solid {p["border"]};
-            padding: 8px 16px;
+            padding: 10px 20px;
         }}
 
-        /* Push Buttons */
+        /* Push Buttons (Google Pill Styling) */
         QPushButton {{
             background-color: {p["bg_card"]};
             color: {p["text_main"]};
             border: 1px solid {p["border"]};
-            border-radius: 8px;
-            padding: 8px 16px;
-            font-weight: 500;
+            border-radius: 18px;
+            padding: 8px 20px;
+            font-weight: 600;
+            font-size: 13px;
         }}
         QPushButton:hover {{
             background-color: {p["bg_card_hover"]};
-            border-color: {p["text_dim"]};
+            border-color: {p["accent"]};
+            color: {p["accent"]};
         }}
         QPushButton:pressed {{
-            background-color: {p["border"]};
+            background-color: {p["border_subtle"]};
         }}
 
         QPushButton#PrimaryButton {{
-            background: {p["accent_gradient"]};
+            background-color: {p["accent"]};
             color: #ffffff;
             border: none;
-            font-weight: 600;
-            padding: 10px 20px;
-            border-radius: 8px;
+            font-weight: 700;
+            padding: 9px 24px;
+            border-radius: 18px;
         }}
         QPushButton#PrimaryButton:hover {{
-            opacity: 0.9;
+            background-color: {p["accent_hover"]};
         }}
 
-        /* LineEdit Inputs */
+        /* LineEdit Inputs (Google Drive Pill Search & Inputs) */
         QLineEdit {{
             background-color: {p["bg_input"]};
             color: {p["text_main"]};
             border: 1px solid {p["border"]};
-            border-radius: 8px;
-            padding: 8px 12px;
+            border-radius: 18px;
+            padding: 8px 16px;
+            font-size: 13px;
         }}
         QLineEdit:focus {{
             border: 2px solid {p["accent"]};
+            background-color: {p["bg_card"]};
+        }}
+
+        /* ComboBox */
+        QComboBox {{
+            background-color: {p["bg_input"]};
+            color: {p["text_main"]};
+            border: 1px solid {p["border"]};
+            border-radius: 14px;
+            padding: 6px 14px;
+            font-size: 13px;
+        }}
+        QComboBox:focus {{
+            border: 2px solid {p["accent"]};
+        }}
+        QComboBox::drop-down {{
+            border: none;
+            width: 24px;
         }}
 
         /* Labels */
         QLabel#HeaderTitle {{
             font-size: 20px;
-            font-weight: 700;
+            font-weight: 800;
             color: {p["text_main"]};
+            letter-spacing: -0.3px;
         }}
         QLabel#SectionTitle {{
             font-size: 15px;
-            font-weight: 600;
+            font-weight: 700;
             color: {p["text_main"]};
         }}
         QLabel#MutedText {{
@@ -148,8 +171,23 @@ class ThemeEngine:
         }}
         QLabel#CardValue {{
             font-size: 24px;
-            font-weight: 700;
+            font-weight: 800;
             color: {p["text_main"]};
+        }}
+
+        /* Progress Bar (Google One Rounded Progress) */
+        QProgressBar {{
+            border: none;
+            border-radius: 5px;
+            background-color: {p["border_subtle"]};
+            text-align: center;
+            height: 10px;
+            font-size: 10px;
+            color: {p["text_main"]};
+        }}
+        QProgressBar::chunk {{
+            background-color: {p["accent"]};
+            border-radius: 5px;
         }}
 
         /* Status Bar */
@@ -157,21 +195,28 @@ class ThemeEngine:
             background-color: {p["bg_sidebar"]};
             color: {p["text_muted"]};
             border-top: 1px solid {p["border"]};
+            padding: 4px 12px;
         }}
 
-        /* Table & Lists */
+        /* Table & Lists (Google Drive Clean Table Style) */
         QTableWidget, QListWidget {{
             background-color: {p["bg_card"]};
             border: 1px solid {p["border"]};
-            border-radius: 8px;
+            border-radius: 16px;
             gridline-color: {p["border_subtle"]};
+            selection-background-color: {p["sidebar_active"]};
+            selection-color: {p["accent"]};
+            padding: 4px;
         }}
         QHeaderView::section {{
-            background-color: {p["bg_sidebar"]};
+            background-color: {p["bg_main"]};
             color: {p["text_muted"]};
-            padding: 8px;
+            padding: 10px 14px;
             border: none;
             border-bottom: 1px solid {p["border"]};
-            font-weight: 600;
+            font-weight: 700;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
         }}
         """

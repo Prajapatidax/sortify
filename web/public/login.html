@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In | Sortify Cloud</title>
+    <meta name="description" content="Sign in to your Sortify Cloud account to access temporary encrypted storage, 30-day retention files, and cloud downloads.">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Google 4-Color Accent Line -->
+    <div class="google-accent-bar"></div>
+
+    <!-- Site Header Navigation -->
+    <header class="site-header">
+        <div class="header-inner">
+            <a href="/" class="brand-link">
+                <span class="brand-logo-icon">🌿</span>
+                <span class="brand-title">SORTIFY</span>
+                <span class="brand-badge">Cloud</span>
+            </a>
+
+            <div class="header-actions">
+                <button id="themeToggleBtn" class="btn-theme-toggle" title="Toggle Light/Dark Theme" aria-label="Toggle Theme">☀️</button>
+                <a href="/" class="btn btn-secondary nav-btn-files"><span class="btn-icon-symbol">📁</span><span class="btn-text">Dashboard</span></a>
+                <a href="/pricing" class="btn btn-primary nav-btn-pricing"><span class="btn-icon-symbol">💎</span><span class="btn-text">Plans & Benefits</span></a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Login Card Wrapper -->
+    <main class="auth-page-wrapper">
+        <div class="auth-card-standalone">
+            <div class="auth-status-icon">🔑</div>
+            <h1 class="auth-card-title">Sign in to Sortify</h1>
+            <p class="auth-card-subtitle">
+                Welcome back! Access your temporary encrypted storage, 30-day files, and archives.
+            </p>
+
+            <!-- Google One "Continue with Google" Button -->
+            <button type="button" id="btnGoogleSignIn" class="btn-google">
+                <svg class="google-icon-svg" viewBox="0 0 24 24">
+                    <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                    <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                    <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+                    <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+                </svg>
+                <span>Continue with Google</span>
+            </button>
+
+            <div class="auth-divider"><span>or sign in with email</span></div>
+
+            <!-- Email & Password Form -->
+            <form id="loginForm" class="auth-form">
+                <div class="form-group">
+                    <label for="loginEmail">Email Address</label>
+                    <input type="email" id="loginEmail" placeholder="you@example.com" required autocomplete="email">
+                </div>
+
+                <div class="form-group">
+                    <label for="loginPassword">Password</label>
+                    <div class="password-input-wrapper">
+                        <input type="password" id="loginPassword" placeholder="••••••••" required autocomplete="current-password">
+                        <button type="button" class="password-toggle-btn" id="togglePasswordBtn" title="Show/Hide Password">👁️</button>
+                    </div>
+                </div>
+
+                <div class="auth-links-row">
+                    <label style="display: flex; align-items: center; gap: 6px; cursor: pointer; color: var(--text-muted); font-size: 13px;">
+                        <input type="checkbox" id="rememberMe" checked> Remember me
+                    </label>
+                    <a href="/forgot-password">Forgot password?</a>
+                </div>
+
+                <button type="submit" id="btnSubmitLogin" class="btn btn-primary btn-block btn-lg" style="margin-top: 6px;">
+                    Sign In
+                </button>
+
+                <div style="text-align: center; margin-top: 6px;">
+                    <a href="/verify" class="auth-switch-link">⚡ Sign in with single-use Email OTP instead</a>
+                </div>
+            </form>
+
+            <div id="alertBox" class="alert-box hidden" style="margin-top: 18px;"></div>
+
+            <div class="auth-form-footer">
+                Don't have an account? <a href="/signup">Create account</a>
+            </div>
+        </div>
+    </main>
+
+    <!-- Standard Site Footer -->
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <div class="footer-links">
+                <a href="/">Dashboard</a>
+                <a href="/pricing">Plans & Benefits</a>
+                <a href="/signup">Sign Up</a>
+                <a href="/privacy">Privacy Policy</a>
+                <a href="/terms">Terms of Service</a>
+                <a href="/refund">Refund Policy</a>
+                <a href="/verify">Verify Email</a>
+            </div>
+            <p class="footer-copy">© 2026 Sortify Cloud v3.0.0. AI-Powered Smart File Organizer & Temporary Retention Storage.</p>
+        </div>
+    </footer>
+
+    <!-- Cookie Consent Banner -->
+    <div id="cookieBanner" class="cookie-banner hidden">
+        <div class="cookie-content">
+            <span class="cookie-icon">🍪</span>
+            <div class="cookie-text">
+                <h4>We value your privacy</h4>
+                <p>Sortify Cloud uses essential local session tokens for secure authentication. Read our <a href="/privacy">Privacy Policy</a>.</p>
+            </div>
+        </div>
+        <div class="cookie-actions">
+            <button id="cookieEssentialBtn" class="btn btn-secondary btn-sm">Essential Only</button>
+            <button id="cookieAcceptBtn" class="btn btn-primary btn-sm">Accept All</button>
+        </div>
+    </div>
+
+    <script>
+        // Synchronize dark/light theme
+        const savedTheme = localStorage.getItem("sortify_theme") || "light";
+        document.documentElement.setAttribute("data-theme", savedTheme);
+        updateThemeIcon(savedTheme);
+
+        document.getElementById("themeToggleBtn")?.addEventListener("click", () => {
+            const current = document.documentElement.getAttribute("data-theme") || "light";
+            const next = current === "dark" ? "light" : "dark";
+            document.documentElement.setAttribute("data-theme", next);
+            localStorage.setItem("sortify_theme", next);
+            updateThemeIcon(next);
+        });
+
+        function updateThemeIcon(theme) {
+            const btn = document.getElementById("themeToggleBtn");
+            if (btn) btn.textContent = theme === "dark" ? "🌙" : "☀️";
+        }
+
+        // Cookie Consent
+        if (!localStorage.getItem("sortify_cookie_consent")) {
+            document.getElementById("cookieBanner")?.classList.remove("hidden");
+        }
+        document.getElementById("cookieAcceptBtn")?.addEventListener("click", () => {
+            localStorage.setItem("sortify_cookie_consent", "accepted");
+            document.getElementById("cookieBanner")?.classList.add("hidden");
+        });
+        document.getElementById("cookieEssentialBtn")?.addEventListener("click", () => {
+            localStorage.setItem("sortify_cookie_consent", "essential");
+            document.getElementById("cookieBanner")?.classList.add("hidden");
+        });
+
+        // Password Show/Hide Toggle
+        const toggleBtn = document.getElementById("togglePasswordBtn");
+        const passwordInput = document.getElementById("loginPassword");
+        toggleBtn?.addEventListener("click", () => {
+            if (passwordInput.type === "password") {
+                passwordInput.type = "text";
+                toggleBtn.textContent = "🙈";
+            } else {
+                passwordInput.type = "password";
+                toggleBtn.textContent = "👁️";
+            }
+        });
+
+        // Alert helper
+        const alertBox = document.getElementById("alertBox");
+        function showAlert(msg, type = "error") {
+            alertBox.className = `alert-box ${type}`;
+            alertBox.textContent = msg;
+            alertBox.classList.remove("hidden");
+        }
+        function hideAlert() {
+            alertBox.classList.add("hidden");
+        }
+
+        // URL parameters (e.g. ?registered=1 or ?email=...)
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get("registered")) {
+            showAlert("Account created! Please sign in with your password.", "success");
+        }
+        if (urlParams.get("reset")) {
+            showAlert("Password reset successful! Please sign in with your new password.", "success");
+        }
+        if (urlParams.get("email")) {
+            document.getElementById("loginEmail").value = urlParams.get("email");
+        }
+
+        // Email & Password Sign In
+        document.getElementById("loginForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            hideAlert();
+
+            const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+            const password = document.getElementById("loginPassword").value;
+            const submitBtn = document.getElementById("btnSubmitLogin");
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = "Signing In...";
+
+            try {
+                const res = await fetch("/api/auth/signin", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ email, password })
+                });
+                const data = await res.json();
+
+                if (!res.ok) {
+                    showAlert(data.error || "Invalid email or password.", "error");
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = "Sign In";
+                } else {
+                    localStorage.setItem("sortify_token", data.session.access_token);
+                    showAlert("Signed in successfully! Redirecting to dashboard...", "success");
+                    const redirectUrl = urlParams.get("redirect") || "/";
+                    setTimeout(() => { window.location.href = redirectUrl; }, 600);
+                }
+            } catch (err) {
+                showAlert(`Connection error: ${err.message}`, "error");
+                submitBtn.disabled = false;
+                submitBtn.textContent = "Sign In";
+            }
+        });
+
+        // Continue with Google Sign-In
+        document.getElementById("btnGoogleSignIn")?.addEventListener("click", async () => {
+            hideAlert();
+            const promptEmail = prompt("Enter your Google Account email to continue:", "user@gmail.com");
+            if (!promptEmail) return;
+            const promptName = promptEmail.split("@")[0];
+
+            showAlert("Connecting with Google...", "info");
+
+            try {
+                const res = await fetch("/api/auth/google", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ email: promptEmail, display_name: promptName })
+                });
+                const data = await res.json();
+
+                if (res.ok && data.session) {
+                    localStorage.setItem("sortify_token", data.session.access_token);
+                    showAlert("✨ Signed in with Google! Redirecting...", "success");
+                    const redirectUrl = urlParams.get("redirect") || "/";
+                    setTimeout(() => { window.location.href = redirectUrl; }, 600);
+                } else {
+                    showAlert(data.error || "Google sign-in failed.", "error");
+                }
+            } catch (err) {
+                showAlert(`Connection error: ${err.message}`, "error");
+            }
+        });
+    </script>
+</body>
+</html>

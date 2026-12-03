@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OTP Verification & Login | Sortify Cloud</title>
+    <meta name="description" content="Verify your Sortify Cloud account email address or sign in instantly using a single-use 6-digit OTP code or security token.">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+    <!-- Google 4-Color Accent Line -->
+    <div class="google-accent-bar"></div>
+
+    <!-- Site Header Navigation -->
+    <header class="site-header">
+        <div class="header-inner">
+            <a href="/" class="brand-link">
+                <span class="brand-logo-icon">🌿</span>
+                <span class="brand-title">SORTIFY</span>
+                <span class="brand-badge">Cloud</span>
+            </a>
+
+            <div class="header-actions">
+                <button id="themeToggleBtn" class="btn-theme-toggle" title="Toggle Light/Dark Theme" aria-label="Toggle Theme">☀️</button>
+                <a href="/" class="btn btn-secondary nav-btn-files"><span class="btn-icon-symbol">📁</span><span class="btn-text">Dashboard</span></a>
+                <a href="/pricing" class="btn btn-primary nav-btn-pricing"><span class="btn-icon-symbol">💎</span><span class="btn-text">Plans & Benefits</span></a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main OTP Card Wrapper -->
+    <main class="auth-page-wrapper">
+        <div class="auth-card-standalone">
+            <div id="statusIcon" class="auth-status-icon">✉️</div>
+            <h1 id="verifyTitle" class="auth-card-title">OTP Verification</h1>
+            <p id="verifySubtitle" class="auth-card-subtitle">
+                Enter your registered email and the 6-digit single-use code sent to your inbox.
+            </p>
+
+            <!-- Loading Spinner State (for URL token verification) -->
+            <div id="loadingBox" class="hidden" style="margin: 28px 0;">
+                <div style="font-size: 36px; animation: spin 1s infinite linear; display: inline-block;">🔄</div>
+                <p style="font-size: 14px; color: var(--text-secondary); margin-top: 12px;">
+                    Verifying security token with Sortify Cloud servers...
+                </p>
+            </div>
+
+            <!-- Success State -->
+            <div id="successBox" class="hidden" style="margin: 24px 0; text-align: center;">
+                <div style="background-color: #e6f4ea; color: #137333; padding: 18px 20px; border-radius: var(--radius-md); font-size: 14px; font-weight: 600; line-height: 1.5; margin-bottom: 24px;">
+                    🎉 Verified successfully! You are now authenticated with Sortify Cloud.
+                </div>
+                <a href="/" class="btn btn-primary btn-block btn-lg">🚀 Go to Cloud Dashboard</a>
+            </div>
+
+            <!-- Error State Box -->
+            <div id="errorBox" class="hidden" style="margin: 20px 0;">
+                <div id="errorMsgText" style="background-color: #fce8e6; color: #c5221f; padding: 14px 18px; border-radius: var(--radius-md); font-size: 13px; font-weight: 600;">
+                    Verification link is invalid, expired, or already used.
+                </div>
+            </div>
+
+            <!-- Manual 6-Digit OTP Form -->
+            <form id="otpVerifyForm" class="auth-form">
+                <div class="form-group">
+                    <label for="otpEmailInput">Registered Email Address</label>
+                    <input type="email" id="otpEmailInput" placeholder="you@example.com" required autocomplete="email">
+                </div>
+
+                <div class="form-group">
+                    <label for="otpPurposeSelect">Verification Purpose</label>
+                    <select id="otpPurposeSelect" style="padding: 10px 14px; background-color: var(--bg-input); border: 1px solid transparent; border-radius: var(--radius-pill); font-size: 13px; color: var(--text-main); outline: none;">
+                        <option value="login">⚡ Quick Sign In (OTP Login)</option>
+                        <option value="verification">🛡️ Account Email Verification</option>
+                        <option value="reset">🔑 Password Reset Authorization</option>
+                    </select>
+                </div>
+
+                <div class="form-group" style="text-align: center;">
+                    <label for="otpCodeInput" style="display: block; margin-bottom: 6px;">Enter 6-Digit Code</label>
+                    <input type="text" id="otpCodeInput" class="otp-input-field" placeholder="123456" maxlength="6" pattern="[0-9]{6}" required autocomplete="one-time-code">
+                </div>
+
+                <button type="submit" id="btnSubmitOtp" class="btn btn-primary btn-block btn-lg" style="margin-top: 6px;">
+                    Verify & Continue
+                </button>
+
+                <div style="text-align: center; margin-top: 6px;">
+                    <button type="button" id="btnResendOtp" class="auth-switch-link">
+                        Didn't receive a code? Resend Email
+                    </button>
+                </div>
+            </form>
+
+            <div id="alertBox" class="alert-box hidden" style="margin-top: 18px;"></div>
+
+            <div class="auth-form-footer">
+                Prefer password? <a href="/login">Sign in with password</a> • Need account? <a href="/signup">Sign up</a>
+            </div>
+        </div>
+    </main>
+
+    <!-- Standard Site Footer -->
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <div class="footer-links">
+                <a href="/">Dashboard</a>
+                <a href="/pricing">Plans & Benefits</a>
+                <a href="/login">Sign In</a>
+                <a href="/privacy">Privacy Policy</a>
+                <a href="/terms">Terms of Service</a>
+                <a href="/refund">Refund Policy</a>
+                <a href="/verify">Verify Email</a>
+            </div>
+            <p class="footer-copy">© 2026 Sortify Cloud v3.0.0. AI-Powered Smart File Organizer & Temporary Retention Storage.</p>
+        </div>
+    </footer>
+
+    <!-- Cookie Consent Banner -->
+    <div id="cookieBanner" class="cookie-banner hidden">
+        <div class="cookie-content">
+            <span class="cookie-icon">🍪</span>
+            <div class="cookie-text">
+                <h4>We value your privacy</h4>
+                <p>Sortify Cloud uses essential local session tokens for secure authentication. Read our <a href="/privacy">Privacy Policy</a>.</p>
+            </div>
+        </div>
+        <div class="cookie-actions">
+            <button id="cookieEssentialBtn" class="btn btn-secondary btn-sm">Essential Only</button>
+            <button id="cookieAcceptBtn" class="btn btn-primary btn-sm">Accept All</button>
+        </div>
+    </div>
+
+    <script>
+        // Synchronize dark/light theme
+        const savedTheme = localStorage.getItem("sortify_theme") || "light";
+        document.documentElement.setAttribute("data-theme", savedTheme);
+        updateThemeIcon(savedTheme);
+
+        document.getElementById("themeToggleBtn")?.addEventListener("click", () => {
+            const current = document.documentElement.getAttribute("data-theme") || "light";
+            const next = current === "dark" ? "light" : "dark";
+            document.documentElement.setAttribute("data-theme", next);
+            localStorage.setItem("sortify_theme", next);
+            updateThemeIcon(next);
+        });
+
+        function updateThemeIcon(theme) {
+            const btn = document.getElementById("themeToggleBtn");
+            if (btn) btn.textContent = theme === "dark" ? "🌙" : "☀️";
+        }
+
+        // Cookie Consent
+        if (!localStorage.getItem("sortify_cookie_consent")) {
+            document.getElementById("cookieBanner")?.classList.remove("hidden");
+        }
+        document.getElementById("cookieAcceptBtn")?.addEventListener("click", () => {
+            localStorage.setItem("sortify_cookie_consent", "accepted");
+            document.getElementById("cookieBanner")?.classList.add("hidden");
+        });
+        document.getElementById("cookieEssentialBtn")?.addEventListener("click", () => {
+            localStorage.setItem("sortify_cookie_consent", "essential");
+            document.getElementById("cookieBanner")?.classList.add("hidden");
+        });
+
+        // Alert helper
+        const alertBox = document.getElementById("alertBox");
+        function showAlert(msg, type = "error") {
+            alertBox.className = `alert-box ${type}`;
+            alertBox.textContent = msg;
+            alertBox.classList.remove("hidden");
+        }
+        function hideAlert() {
+            alertBox.classList.add("hidden");
+        }
+
+        // URL parameters inspection
+        const urlParams = new URLSearchParams(window.location.search);
+        const tokenParam = urlParams.get("token");
+        const emailParam = urlParams.get("email");
+        const purposeParam = urlParams.get("purpose");
+
+        if (emailParam) {
+            document.getElementById("otpEmailInput").value = emailParam;
+        }
+        if (purposeParam) {
+            const selectEl = document.getElementById("otpPurposeSelect");
+            if (selectEl) selectEl.value = purposeParam;
+        }
+
+        // Automatic Token Verification if ?token=... is present in email link
+        if (tokenParam) {
+            document.getElementById("otpVerifyForm").classList.add("hidden");
+            document.getElementById("loadingBox").classList.remove("hidden");
+
+            fetch(`/api/auth/verify-token?token=${encodeURIComponent(tokenParam)}`)
+                .then(res => res.json())
+                .then(data => {
+                    document.getElementById("loadingBox").classList.add("hidden");
+                    if (data.success) {
+                        document.getElementById("statusIcon").textContent = "✅";
+                        document.getElementById("verifyTitle").textContent = "Email Verified!";
+                        document.getElementById("verifySubtitle").textContent = "Your Sortify Cloud account is verified and ready.";
+                        document.getElementById("successBox").classList.remove("hidden");
+                    } else {
+                        document.getElementById("statusIcon").textContent = "⚠️";
+                        document.getElementById("verifyTitle").textContent = "Verification Failed";
+                        document.getElementById("errorMsgText").textContent = data.error || "Token is invalid or expired.";
+                        document.getElementById("errorBox").classList.remove("hidden");
+                        document.getElementById("otpVerifyForm").classList.remove("hidden");
+                    }
+                })
+                .catch(err => {
+                    document.getElementById("loadingBox").classList.add("hidden");
+                    document.getElementById("errorMsgText").textContent = `Connection error: ${err.message}`;
+                    document.getElementById("errorBox").classList.remove("hidden");
+                    document.getElementById("otpVerifyForm").classList.remove("hidden");
+                });
+        }
+
+        // Manual 6-Digit OTP Form Submission
+        document.getElementById("otpVerifyForm")?.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            hideAlert();
+
+            const email = document.getElementById("otpEmailInput").value.trim().toLowerCase();
+            const otp_code = document.getElementById("otpCodeInput").value.trim();
+            const purpose = document.getElementById("otpPurposeSelect").value;
+            const submitBtn = document.getElementById("btnSubmitOtp");
+
+            if (!email || !otp_code) {
+                showAlert("Please enter your email and 6-digit code.", "error");
+                return;
+            }
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = "Verifying Code...";
+
+            try {
+                const res = await fetch("/api/auth/verify-otp", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ email, otp_code, purpose })
+                });
+                const data = await res.json();
+
+                submitBtn.disabled = false;
+                submitBtn.textContent = "Verify & Continue";
+
+                if (res.ok && data.success) {
+                    if (data.session && data.session.access_token) {
+                        localStorage.setItem("sortify_token", data.session.access_token);
+                    }
+
+                    if (purpose === "reset") {
+                        showAlert("OTP code confirmed! Redirecting to password reset...", "success");
+                        setTimeout(() => {
+                            window.location.href = `/reset-password?email=${encodeURIComponent(email)}&otp=${encodeURIComponent(otp_code)}`;
+                        }, 800);
+                    } else {
+                        document.getElementById("otpVerifyForm").classList.add("hidden");
+                        document.getElementById("statusIcon").textContent = "✅";
+                        document.getElementById("verifyTitle").textContent = purpose === "login" ? "Signed In!" : "Email Verified!";
+                        document.getElementById("verifySubtitle").textContent = "Authentication succeeded. Redirecting to your dashboard...";
+                        document.getElementById("successBox").classList.remove("hidden");
+                        setTimeout(() => { window.location.href = "/"; }, 1000);
+                    }
+                } else {
+                    showAlert(data.error || "Invalid or expired 6-digit code. Please try again.", "error");
+                }
+            } catch (err) {
+                showAlert(`Connection error: ${err.message}`, "error");
+                submitBtn.disabled = false;
+                submitBtn.textContent = "Verify & Continue";
+            }
+        });
+
+        // Resend OTP Code
+        document.getElementById("btnResendOtp")?.addEventListener("click", async () => {
+            const email = document.getElementById("otpEmailInput").value.trim().toLowerCase();
+            const purpose = document.getElementById("otpPurposeSelect").value;
+            const resendBtn = document.getElementById("btnResendOtp");
+
+            if (!email) {
+                showAlert("Please enter your registered email address first.", "error");
+                document.getElementById("otpEmailInput").focus();
+                return;
+            }
+
+            resendBtn.disabled = true;
+            showAlert("Sending new 6-digit verification code...", "info");
+
+            try {
+                const res = await fetch("/api/auth/send-otp", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ email, purpose })
+                });
+                const data = await res.json();
+
+                if (res.ok) {
+                    showAlert(data.message || "New 6-digit code sent to your email!", "success");
+                    let countdown = 30;
+                    const interval = setInterval(() => {
+                        countdown--;
+                        if (countdown > 0) {
+                            resendBtn.textContent = `Wait ${countdown}s before resending`;
+                        } else {
+                            clearInterval(interval);
+                            resendBtn.disabled = false;
+                            resendBtn.textContent = "Didn't receive a code? Resend Email";
+                        }
+                    }, 1000);
+                } else {
+                    showAlert(data.error || "Could not send verification code.", "error");
+                    resendBtn.disabled = false;
+                }
+            } catch (err) {
+                showAlert("Connection error. Please try again.", "error");
+                resendBtn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>

@@ -54,6 +54,12 @@ cover/
 
 # Environment variables & local settings
 .env
+.env.*
+*.env
+**/.env
+**/.env.*
+!.env.example
+!**/.env.example
 .venv
 env/
 venv/
@@ -61,7 +67,7 @@ ENV/
 env.bak/
 venv.bak/
 
-# Sortify Runtime Databases, Logs & Snapshots
+# Sortify Runtime Databases, Logs, Cloud Temp & Snapshots
 database.db
 *.db
 *.sqlite
@@ -69,6 +75,8 @@ database.db
 logs/
 history/
 settings.json
+*.zip.tmp
+sortify_temp_*/
 
 # Operating System Files
 .DS_Store

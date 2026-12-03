@@ -3,7 +3,7 @@ Sortify - Main Application Window
 """
 
 from PySide6.QtWidgets import (
-    QMainWindow, QWidget, QHBoxLayout, QVBoxLayout, QStackedWidget, QStatusBar, QLabel
+    QMainWindow, QWidget, QHBoxLayout, QVBoxLayout, QStackedWidget, QStatusBar, QLabel, QFrame
 )
 from PySide6.QtCore import Qt
 from config import APP_NAME
@@ -17,6 +17,7 @@ from ui.theme import ThemeEngine
 from ui.dashboard import DashboardPage
 from ui.integrity_page import IntegrityPage
 from ui.access_page import AccessPage
+from ui.cloud_page import CloudPage
 from ui.pages import (
     OrganizePage, SearchPage, DuplicatePage, HistoryPage,
     StatisticsPage, SettingsPage, AboutPage
@@ -59,6 +60,16 @@ class MainWindow(QMainWindow):
         right_layout.setContentsMargins(0, 0, 0, 0)
         right_layout.setSpacing(0)
 
+        # Google One 4-Color Accent Gradient Bar
+        self.google_accent_bar = QFrame()
+        self.google_accent_bar.setFixedHeight(4)
+        self.google_accent_bar.setStyleSheet("""
+            background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+                stop:0 #4285F4, stop:0.35 #EA4335, stop:0.65 #FBBC04, stop:1 #34A853);
+            border: none;
+        """)
+        right_layout.addWidget(self.google_accent_bar)
+
         # 2. Header Toolbar
         self.toolbar = HeaderToolbar()
         self.toolbar.theme_toggled.connect(self._toggle_theme)
@@ -74,6 +85,7 @@ class MainWindow(QMainWindow):
         self.search_page = SearchPage()
         self.integrity_page = IntegrityPage()
         self.access_page = AccessPage()
+        self.cloud_page = CloudPage()
         self.duplicate_page = DuplicatePage()
         self.history_page = HistoryPage()
         self.statistics_page = StatisticsPage()
@@ -82,12 +94,13 @@ class MainWindow(QMainWindow):
         self.about_page = AboutPage()
 
         # Add pages matching navigation indices:
-        # 0: Dashboard, 1: Organize, 2: Search, 3: Integrity Check, 4: Access Check, 5: Duplicates, 6: History, 7: Statistics, 8: Settings, 9: About
+        # 0: Dashboard, 1: Organize, 2: Search, 3: Integrity Check, 4: Access Check, 5: Cloud Storage, 6: Duplicates, 7: History, 8: Statistics, 9: Settings, 10: About
         self.page_stack.addWidget(self.dashboard_page)
         self.page_stack.addWidget(self.organize_page)
         self.page_stack.addWidget(self.search_page)
         self.page_stack.addWidget(self.integrity_page)
         self.page_stack.addWidget(self.access_page)
+        self.page_stack.addWidget(self.cloud_page)
         self.page_stack.addWidget(self.duplicate_page)
         self.page_stack.addWidget(self.history_page)
         self.page_stack.addWidget(self.statistics_page)
@@ -117,7 +130,7 @@ class MainWindow(QMainWindow):
         self.page_stack.setCurrentIndex(index)
         page_titles = [
             "Dashboard", "File Organizer", "Search Engine",
-            "Integrity Check", "Access Check", "Duplicate Finder", "Operation History",
+            "Integrity Check", "Access Check", "Cloud Storage (Web)", "Duplicate Finder", "Operation History",
             "Statistics", "Settings", "About Sortify"
         ]
         if 0 <= index < len(page_titles):
@@ -127,9 +140,11 @@ class MainWindow(QMainWindow):
         # Dynamic refresh of views on tab switch
         if index == 0:
             self.dashboard_page.refresh_dashboard()
-        elif index == 6:
-            self.history_page.load_history()
+        elif index == 5:
+            self.cloud_page._load_cloud_files()
         elif index == 7:
+            self.history_page.load_history()
+        elif index == 8:
             self.statistics_page.load_statistics()
 
     def _navigate_to_page(self, index: int):
@@ -148,3 +163,13 @@ class MainWindow(QMainWindow):
         self.toolbar.current_theme = mode
         self.toolbar.theme_btn.setText("☀️ Light Mode" if mode == "Light" else "🌙 Dark Mode")
         logger.info(f"Theme updated to: {mode}")
+
+    def closeEvent(self, event):
+        """Ensures child cloud web server process is cleanly stopped on window exit."""
+        try:
+            from core.cloud_server_manager import CloudServerManager
+            CloudServerManager.get_instance().stop()
+        except Exception as e:
+            logger.warning(f"Error during server shutdown in closeEvent: {e}")
+        event.accept()
+

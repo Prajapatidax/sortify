@@ -21,7 +21,7 @@ class HeaderToolbar(QFrame):
 
     def _init_ui(self):
         layout = QHBoxLayout(self)
-        layout.setContentsMargins(16, 8, 16, 8)
+        layout.setContentsMargins(20, 10, 20, 10)
         layout.setSpacing(16)
 
         # Page Title
@@ -31,14 +31,14 @@ class HeaderToolbar(QFrame):
 
         layout.addStretch()
 
-        # Global Quick Search Input
+        # Global Quick Search Input (Google Drive style floating search pill)
         self.search_input = QLineEdit()
         self.search_input.setPlaceholderText("🔍 Quick search files...")
-        self.search_input.setFixedWidth(260)
+        self.search_input.setFixedWidth(280)
         self.search_input.textChanged.connect(self.quick_search.emit)
         layout.addWidget(self.search_input)
 
-        # Theme Switcher Button
+        # Theme Switcher Button (Google Pill Button)
         self.theme_btn = QPushButton("🌙 Dark Mode")
         self.theme_btn.setCursor(Qt.PointingHandCursor)
         self.theme_btn.clicked.connect(self._on_theme_toggle)

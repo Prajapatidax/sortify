@@ -19,11 +19,12 @@ class Sidebar(QFrame):
         ("Search", 2, "🔍"),
         ("Integrity Check", 3, "🛡️"),
         ("Access Check", 4, "🔒"),
-        ("Duplicates", 5, "👯"),
-        ("History", 6, "📜"),
-        ("Statistics", 7, "📈"),
-        ("Settings", 8, "⚙️"),
-        ("About", 9, "ℹ️"),
+        ("Cloud Storage (Web)", 5, "☁️"),
+        ("Duplicates", 6, "👯"),
+        ("History", 7, "📜"),
+        ("Statistics", 8, "📈"),
+        ("Settings", 9, "⚙️"),
+        ("About", 10, "ℹ️"),
     ]
 
     def __init__(self, parent=None):
@@ -47,11 +48,11 @@ class Sidebar(QFrame):
         
         title_box = QVBoxLayout()
         title_label = QLabel(APP_NAME)
-        title_label.setStyleSheet("font-size: 16px; font-weight: 800; color: #6366f1;")
+        title_label.setStyleSheet("font-size: 16px; font-weight: 800; color: #1a73e8; letter-spacing: -0.5px;")
         
         ver_label = QLabel(f"v{APP_VERSION}")
         ver_label.setObjectName("MutedText")
-        ver_label.setStyleSheet("font-size: 10px;")
+        ver_label.setStyleSheet("font-size: 10px; font-weight: 600;")
         
         title_box.addWidget(title_label)
         title_box.addWidget(ver_label)
@@ -65,7 +66,7 @@ class Sidebar(QFrame):
         # Navigation Category Divider Label
         section_label = QLabel("MAIN MENU")
         section_label.setObjectName("MutedText")
-        section_label.setStyleSheet("font-size: 10px; font-weight: 700; padding-left: 8px; margin-top: 8px;")
+        section_label.setStyleSheet("font-size: 10px; font-weight: 700; padding-left: 12px; margin-top: 8px; letter-spacing: 0.8px;")
         layout.addWidget(section_label)
 
         # Navigation Buttons
@@ -83,12 +84,12 @@ class Sidebar(QFrame):
         # Bottom System Info Badge
         status_card = QFrame()
         status_card.setProperty("class", "card")
-        status_card.setStyleSheet("padding: 8px; border-radius: 8px;")
+        status_card.setStyleSheet("padding: 10px 14px; border-radius: 14px;")
         sc_layout = QVBoxLayout(status_card)
-        sc_layout.setContentsMargins(8, 8, 8, 8)
+        sc_layout.setContentsMargins(4, 4, 4, 4)
         
         sys_status = QLabel("🟢 Offline & Secure")
-        sys_status.setStyleSheet("font-size: 11px; font-weight: 600; color: #10b981;")
+        sys_status.setStyleSheet("font-size: 11px; font-weight: 700; color: #34a853;")
         sc_layout.addWidget(sys_status)
         
         layout.addWidget(status_card)

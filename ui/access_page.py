@@ -75,27 +75,41 @@ class AccessWorker(QThread):
 # ----------------------------------------------------------------------
 
 class AccessStatCard(QFrame):
-    """Reusable Summary Metric Card Component for Access Checker."""
+    """Reusable Summary Metric Card Component for Access Checker styled with Google One."""
 
     clicked = Signal()
 
-    def __init__(self, title: str, value: str, icon: str, color: str = "#6366f1", parent=None):
+    def __init__(self, title: str, value: str, icon: str, color: str = "#1a73e8", parent=None):
         super().__init__(parent)
         self.setProperty("class", "card")
         self.setCursor(Qt.PointingHandCursor)
+        self.setStyleSheet("""
+            QFrame {
+                border-radius: 16px;
+            }
+        """)
 
         layout = QHBoxLayout(self)
-        layout.setContentsMargins(12, 10, 12, 10)
+        layout.setContentsMargins(14, 12, 14, 12)
+        layout.setSpacing(12)
 
         icon_label = QLabel(icon)
-        icon_label.setStyleSheet(f"font-size: 20px; background-color: {color}22; padding: 6px; border-radius: 8px;")
+        icon_label.setAlignment(Qt.AlignCenter)
+        icon_label.setFixedSize(36, 36)
+        icon_label.setStyleSheet(f"""
+            font-size: 18px;
+            background-color: {color}1a;
+            color: {color};
+            border-radius: 10px;
+            border: 1px solid {color}33;
+        """)
 
         text_layout = QVBoxLayout()
-        text_layout.setSpacing(1)
+        text_layout.setSpacing(2)
 
         lbl_title = QLabel(title)
         lbl_title.setObjectName("MutedText")
-        lbl_title.setStyleSheet("font-size: 11px;")
+        lbl_title.setStyleSheet("font-size: 11px; font-weight: 600;")
 
         self.lbl_val = QLabel(value)
         self.lbl_val.setObjectName("CardValue")
@@ -217,10 +231,10 @@ class AccessPage(BasePage):
         cards_layout = QHBoxLayout()
         cards_layout.setSpacing(10)
 
-        self.card_read_write = AccessStatCard("Read / Write", "0 Files", "✏️", "#10b981")
-        self.card_read_only = AccessStatCard("Read Only", "0 Files", "🔒", "#f59e0b")
-        self.card_inaccessible = AccessStatCard("Inaccessible", "0 Files", "⚠️", "#ef4444")
-        self.card_dir_writable = AccessStatCard("Dir Writable", "0 Dirs", "📁", "#6366f1")
+        self.card_read_write = AccessStatCard("Read / Write", "0 Files", "✏️", "#34a853")
+        self.card_read_only = AccessStatCard("Read Only", "0 Files", "🔒", "#fbbc04")
+        self.card_inaccessible = AccessStatCard("Inaccessible", "0 Files", "⚠️", "#ea4335")
+        self.card_dir_writable = AccessStatCard("Dir Writable", "0 Dirs", "📁", "#1a73e8")
 
         self.card_read_write.clicked.connect(lambda: self._set_filter("read_write"))
         self.card_read_only.clicked.connect(lambda: self._set_filter("read_only"))
@@ -447,15 +461,15 @@ class AccessPage(BasePage):
             btn.setChecked(is_active)
             if is_active:
                 if key == "read_write":
-                    btn.setStyleSheet("font-weight: 800; border: 2px solid #10b981; background-color: #10b98133; color: #10b981;")
+                    btn.setStyleSheet("font-weight: 700; border-radius: 16px; border: 1.5px solid #34a853; background-color: #e6f4ea; color: #34a853;")
                 elif key == "read_only":
-                    btn.setStyleSheet("font-weight: 800; border: 2px solid #f59e0b; background-color: #f59e0b33; color: #f59e0b;")
+                    btn.setStyleSheet("font-weight: 700; border-radius: 16px; border: 1.5px solid #fbbc04; background-color: #fef7e0; color: #b06000;")
                 elif key == "inaccessible":
-                    btn.setStyleSheet("font-weight: 800; border: 2px solid #ef4444; background-color: #ef444433; color: #ef4444;")
+                    btn.setStyleSheet("font-weight: 700; border-radius: 16px; border: 1.5px solid #ea4335; background-color: #fce8e6; color: #ea4335;")
                 else:
-                    btn.setStyleSheet("font-weight: 800; border: 2px solid #6366f1; background-color: #6366f122; color: #6366f1;")
+                    btn.setStyleSheet("font-weight: 700; border-radius: 16px; border: 1.5px solid #1a73e8; background-color: #e8f0fe; color: #1a73e8;")
             else:
-                btn.setStyleSheet("")
+                btn.setStyleSheet("border-radius: 16px;")
 
     def _populate_table(self):
         if not self.current_summary:

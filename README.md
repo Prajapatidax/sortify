@@ -1,49 +1,77 @@
-# Sortify v2.0.5 — AI-Powered Smart File Organizer & Access Checker
+# Sortify v3.0.0 — AI-Powered Smart File Organizer & Web Temporary Cloud Storage
 
-Sortify is a production-ready, thread-safe desktop application built with **Python 3.12+** and **PySide6 (Qt6)**. It automatically organizes files into dynamic, categorized directory trees, verifies structural integrity, inspects read/write file access permissions non-destructively, and detects duplicates.
+Sortify is a production-ready desktop and web hybrid application built with **Python 3.12+**, **PySide6 (Qt6)**, and a dedicated **Web Cloud Application**. It organizes files locally into dynamic categorized directory trees, verifies structural integrity, inspects read/write file access permissions non-destructively, detects duplicates, and provides **temporary cloud storage powered by Supabase Auth, PostgreSQL, private Storage, and Razorpay Payments**.
+
+---
+
+## 🏛️ Hybrid Architecture Overview
+
+```text
+                         SORTIFY
+                            │
+             ┌──────────────┴──────────────┐
+             │                             │
+             ▼                             ▼
+      SORTIFY DESKTOP                SORTIFY CLOUD
+        Windows App                    Web App
+             │                             │
+             │                       ┌─────┴─────┐
+             │                       │           │
+             │                    Supabase    Razorpay
+             │                       │
+             │             ┌─────────┼─────────┐
+             │             │         │         │
+             │            Auth       DB      Storage
+             │             │         │         │
+             │          Native      RLS      Private
+             │
+             └────── Local Only (100% Free & Offline)
+```
+
+1. **Sortify Desktop Application (Local Only):**
+   - 100% free, account-less, and offline-first desktop file organizer, instant search, duplicate detector, integrity checker, and access permissions inspector.
+   - The desktop `Cloud Storage` tab serves as a clean **Cloud Hub launcher** with a single `[ 🚀 Open Sortify Cloud in Browser ]` button that opens the web portal in the user's default browser via `webbrowser.open()`.
+   - Zero passwords or Razorpay secrets in desktop code.
+2. **Sortify Cloud Web Application (`web/`):**
+   - **Authentication:** Native Supabase Auth with automated email verification and password reset.
+   - **Browser-Based Folder Packaging:** Client-side JSZip compresses folder directories into `.zip` archives directly in the browser, preserving complete nested directory hierarchy (`MyProject/src/...`) with zero server memory overhead.
+   - **Razorpay Checkout:** Transparent server-authoritative pricing (Day 1 Base ₹100 + 10%/day up to 30 days max) verified server-side with HMAC-SHA256 signatures.
+   - **Temporary Cloud Storage:** Stored in private Supabase Storage buckets with short-lived signed download links and automatic server-side 30-day expiration cleanup.
 
 ---
 
 ## 📚 Documentation Index
 
-For in-depth documentation on architecture, design tokens, operational mechanics, and contributing guidelines, explore the dedicated documentation guides:
-
-- 📖 **[HOW_IT_WORKS.md](HOW_IT_WORKS.md):** Detailed User Guide & Operational Manual covering File Scanning, Categorization, Integrity Checking, File Access & Permission Checking, SHA-256 Hashing, Instant Search, 1-Click Undo, Watchdog, and Settings.
-- 🏗 **[DESIGN.md](DESIGN.md):** System Architecture, Access Checker Engine (`core/access/`), Centralized Format Registry, Concurrency (`QThread`), SQLite Schema, and Security Guarantees.
-- 🎨 **[LAYOUT.md](LAYOUT.md):** UI Layout Hierarchy, Windows 11 Fluent HSL Aesthetic Tokens, QSS Stylesheets, Access Checker Page specs, Dark & Light Mode Theme Engine.
-- 🤝 **[CONTRIBUTING.md](CONTRIBUTING.md):** Developer Guide on extending custom file categories, building format-specific integrity validators, writing custom access inspectors, creating AI plugins (`BasePlugin`), and running unit tests.
+- 📖 **[HOW_IT_WORKS.md](HOW_IT_WORKS.md):** User Guide & Operational Manual covering Local Zero-Friction Organization, Web Portal Cloud Workflows, Supabase Auth Email Verification, Razorpay Checkout, Temporary Cloud Storage, 30-Day Retention, SHA-256 Hashing, Instant Search, 1-Click Undo, and Settings.
+- 🏗 **[DESIGN.md](DESIGN.md):** System Architecture, Hybrid Local/Cloud Separation, Razorpay Server Signature Verification, Web REST APIs, JSZip Preservation, PostgreSQL Schema, and Security Guarantees.
+- 🎨 **[LAYOUT.md](LAYOUT.md):** UI Layout Hierarchy, Windows 11 Fluent HSL Aesthetic Tokens, QSS Stylesheets, Web Application UI specs, Razorpay Checkout Modal, Dark & Light Mode Theme Engine.
+- 🤝 **[CONTRIBUTING.md](CONTRIBUTING.md):** Developer Guide on extending custom file categories, building format-specific integrity validators, configuring Supabase and Razorpay sandbox credentials, and running unit tests.
 
 ---
 
-## 🌟 Key Features (v2.0.5)
+## 🌟 Key Features (v3.0.0)
 
-* **Multi-File & Folder Organization:** Sort files automatically into category subdirectories (`Programming/Python`, `Images/PNG`, `Documents/PDF`, etc.) in **Move** or **Copy** mode.
-* **🔑 File Read & Write Access Checker:** Check single files, multiple selected files, or entire folder trees recursively to determine file readability, writeability, and directory creation access (`READ_WRITE`, `READ_ONLY`, `WRITABLE`, `READABLE`, `INACCESSIBLE`, `UNKNOWN`).
-* **🔒 100% Non-Destructive Write Inspection:** Target user files are **NEVER** modified, appended to, truncated, or renamed! Proves writeability via safe update handle tests (`r+b`) or collision-resistant temporary directory probes (`.sortify_access_test_<uuid>.tmp`). SHA-256 content hashes remain 100% identical before and after access checks.
-* **🛡️ Advanced Universal Integrity Checker:** Zero-false-unsupported integrity engine. Eliminates false `UNSUPPORTED` outcomes for `.zip`, `.tsx`, `.wasm`, `.svg`, `.db`, `.pkl`, `.exe`, `.iso`, `.bin`, `.log`, `.ldb`, `.scss`, and 70+ developer/media file formats.
-* **Modern Windows 11 Fluent UI:** Dark & Light themes (`Zinc 900` / `Slate 50`), responsive layout grids, smooth hover animations, status color badges, interactive summary stat cards, and HSL custom QSS aesthetics.
-* **Instant Search Engine:** Rapid local file search supporting string queries, category filtering, and fuzzy string matching (`RapidFuzz`).
-* **SHA-256 Duplicate Finder:** Two-pass duplicate scanner filtering files by size first, then calculating 64KB chunked SHA-256 cryptographic hashes.
-* **Recycle Bin Cleanup:** Delete selected duplicate copies safely using `send2trash`.
-* **Operation History & 1-Click Undo:** Track all moved files in an embedded SQLite database with single-click restore capabilities.
-* **Real-time Folder Watchdog:** Background directory monitoring service that automatically categorizes incoming files.
-* **Extensible AI Plugin Architecture:** Modular plugin system ready for OCR, AI Image Classification, Tagging, and LLM naming modules.
-* **100% Offline & Private:** Zero cloud dependencies; all databases, integrity scans, access checks, searches, and operations run locally on your device.
+* **🛡️ Zero-Friction Local Mode (100% Free & Offline):** Opening the app, organizing files, searching, duplicate detection, integrity checking, access checking, history, undo, and watchdog monitoring **never require an account or internet connection**.
+* **🌐 Web Cloud Portal (`web/`):** A responsive, standalone web application handling Supabase Auth, temporary file storage, folder ZIP packaging, and Razorpay checkout.
+* **💳 Secure Razorpay Payments:** Commercial checkout for temporary storage periods (Day 1 Base: ₹100, +10%/day up to 30 days max). Order creation and cryptographic HMAC-SHA256 signature verification occur server-side with zero client secrets.
+* **📂 Folder Upload — Preserved ZIPs:** Folders are packaged into ZIP archives in the browser (via JSZip), preserving the exact relative directory hierarchy (`MyProject/src/...`), Unicode filenames, and spaces.
+* **⏳ Server-Controlled Expiration & 30-Day Hard Limit:** Files are stored for the paid duration up to 30 days max. Server timestamps govern expiration, and an automated background worker deletes expired objects hourly.
+* **🔑 File Read & Write Access Checker:** Non-destructive access inspection engine determining file readability, writeability, and directory creation access (`READ_WRITE`, `READ_ONLY`, `WRITABLE`, `READABLE`, `INACCESSIBLE`, `UNKNOWN`). SHA-256 digests remain 100% invariant before and after checks.
+* **🛡️ Advanced Universal Integrity Checker:** Centralized format registry covering 70+ developer and media formats with zero false `UNSUPPORTED` outcomes.
+* **⚡ Instant Search Engine:** Rapid local file search supporting string queries, category filtering, and fuzzy string matching (`RapidFuzz`).
+* **👯 SHA-256 Duplicate Finder:** Two-pass duplicate scanner filtering files by size first, then calculating 64KB chunked SHA-256 cryptographic hashes with safe `send2trash` recycling.
+* **📜 Operation History & 1-Click Undo:** Track all moved files in an embedded SQLite database with single-click restore capabilities.
+* **🎨 Modern Windows 11 Fluent UI:** Dark & Light themes (`Zinc 900` / `Slate 50`), responsive layout grids, status badges, interactive summary cards, and custom QSS aesthetics.
 
 ---
 
-## 🔒 100% Local & Offline
+## 🔒 Security Guarantees
 
-Your files are never uploaded to a remote server. The application performs:
-
-* File scanning locally
-* Integrity verification locally
-* Read & Write Access checking locally
-* File searching locally
-* Duplicate detection locally
-* File organization locally
-* SQLite operations locally
-* Watchdog monitoring locally
+1. **No Service-Role or Razorpay Secrets in Client:** The desktop and frontend applications only use the public `SUPABASE_ANON_KEY` and public `RAZORPAY_KEY_ID`.
+2. **Private Storage Bucket & User Isolation:** Files are stored under `sortify-files/{user_id}/...` protected by storage RLS policies.
+3. **Database Row Level Security (RLS):** All queries enforce `auth.uid() = user_id`.
+4. **No Passwords Stored Locally:** Only session JWT tokens are saved; user passwords never touch local databases.
+5. **Non-Destructive Local Access Checks:** Local file access checks guarantee 100% SHA-256 hash invariance.
 
 ---
 
@@ -76,41 +104,63 @@ Install dependencies:
 pip install -r requirements.txt
 ```
 
-### 2. Launch Application
+### 2. Configure Cloud Storage & Razorpay (Optional)
+
+Copy the environment template:
+```bash
+cp .env.example .env
+```
+
+Fill in your Supabase Project URL, Public Anon Key, and Razorpay Key ID:
+```env
+SUPABASE_URL=https://your-project-ref.supabase.co
+SUPABASE_ANON_KEY=your-supabase-public-anon-key-here
+SUPABASE_STORAGE_BUCKET=sortify-files
+RAZORPAY_KEY_ID=rzp_test_your_razorpay_key_id
+```
+
+Run the database migration in your Supabase SQL Editor:
+- [migrations/001_cloud_storage_schema.sql](migrations/001_cloud_storage_schema.sql)
+
+### 3. Launch Application (Single Command Startup)
+
+Only a single command is required:
 
 ```bash
 python app.py
 ```
 
+> [!TIP]
+> **No Second Terminal Needed:** You do **not** need to manually run `python web/server.py`. When you click **Temporary Cloud Storage** inside Sortify desktop, the application automatically spawns the background web server, verifies readiness asynchronously, and opens the default browser.
+
 ---
 
 ## 🧪 Testing
 
-Run the full test suite:
+Run the full test suite (100% PASS):
 
 ```bash
-# Run organizer test suite
+# Cloud Server Manager & Web Cloud tests
+python tests/test_cloud_server_manager.py
+python tests/test_web_cloud.py
+python tests/test_cloud_razorpay.py
+python tests/test_cloud_conditional_auth.py
+python tests/test_cloud_upload_recovery.py
+python tests/test_cloud_zip.py
+python tests/test_cloud_billing.py
+python tests/test_cloud_models.py
+python tests/test_cloud_cleanup.py
+
+# Local Engine test suites
 python tests/test_organizer.py
-
-# Run search engine test suite
 python tests/test_search.py
-
-# Run duplicate finder test suite
 python tests/test_duplicates.py
-
-# Run access checker test suite
 python tests/test_access_checker.py
-
-# Run database manager test suite
 python tests/test_database.py
-
-# Run settings manager test suite
 python tests/test_settings.py
-
-# Run core utilities test suite
 python tests/test_utils.py
 
-# Run format expansion & integrity test suites
+# Format & Integrity test suites
 python tests/test_format_expansion.py
 python tests/test_integrity_advanced.py
 python tests/test_integrity.py
@@ -122,38 +172,64 @@ python tests/test_integrity.py
 
 ```
 sortify/
-├── README.md                   # Main documentation landing page (v2.0.5)
+├── README.md                   # Main documentation landing page (v3.0.0)
 ├── HOW_IT_WORKS.md             # Comprehensive User Manual & Operational Guide
 ├── DESIGN.md                   # System Architecture & Technical Design Document
 ├── LAYOUT.md                   # UI Layout Hierarchy & HSL QSS Styling System
-├── CONTRIBUTING.md             # Developer setup, integrity & access checker guide
-├── app.py                      # Main Application Entry Point (v2.0.5)
+├── CONTRIBUTING.md             # Developer setup, integrity & cloud extension guide
+├── .env.example                # Safe environment configuration template
+├── app.py                      # Desktop Application Entry Point (Single Command Startup)
 ├── config.py                   # Global constants, extensions & category mappings
 ├── requirements.txt            # Python dependencies
-├── database.db                 # Embedded SQLite database (history, stats, integrity & access scans)
+├── database.db                 # Embedded SQLite database (local history, stats, scans)
 ├── settings.json               # Persistent application settings
+├── migrations/                 # PostgreSQL database migrations for Supabase
+│   └── 001_cloud_storage_schema.sql
+├── web/                        # Sortify Cloud Web Application (v3.0.0)
+│   ├── server.py               # Web API Server & Expiration Worker
+│   └── public/                 # Static Single-Page Web App
+│       ├── index.html          # Web UI layout, auth forms, metrics & dropzone
+│       ├── styles.css          # Fluent Dark/Light design system
+│       └── app.js              # Supabase Auth, JSZip & Razorpay integration
 ├── core/                       # Business Logic Layer
-│   ├── models.py               # Data Models & Data Classes
-│   ├── database.py             # SQLite helper & schema management
-│   ├── settings.py             # Thread-safe JSON settings engine
-│   ├── utils.py                # Logger, path safety, and byte formatters
-│   ├── organizer.py            # Scanner, organizer & undo engine
-│   ├── duplicates.py           # SHA256 duplicate hashing & send2trash engine
+│   ├── cloud_server_manager.py # Automatic subprocess manager, port finder & async launcher
+│   ├── cloud/                  # Cloud Storage, Auth, Razorpay & ZIP Engine
+│   │   ├── config.py           # Cloud settings & env loader with URL normalizer
+│   │   ├── models.py           # CloudFile, PaymentRecord, Entitlement, Statuses
+│   │   ├── razorpay_engine.py  # Razorpay Order Creation & HMAC-SHA256 Signature Verifier
+│   │   ├── zip_engine.py       # Folder ZIP packaging & extractor
+│   │   ├── auth.py             # Supabase Auth REST Client & Session Manager
+│   │   ├── storage.py          # Supabase Storage REST Client & Signed URLs
+│   │   ├── database.py         # Supabase PostgREST Client with RLS
+│   │   ├── billing.py          # Server Pricing & Duration Calculator
+│   │   ├── cleanup.py          # Idempotent Expiration Cleanup Engine
+│   │   └── client.py           # Central CloudManager Singleton
+│   ├── access/                 # File Read & Write Access Engine
+│   ├── integrity/              # Advanced File & Folder Integrity Engine
+│   ├── organizer.py            # Local scanner, organizer & undo engine
+│   ├── duplicates.py           # Local SHA-256 duplicate hashing engine
 │   ├── search.py               # Instant search & RapidFuzz engine
 │   ├── watchdog_engine.py      # Background folder observer
-│   ├── plugins.py              # Extensible AI plugin manager
-│   ├── access/                 # File Read & Write Access Engine
-│   └── integrity/              # Advanced File & Folder Integrity Engine
-├── ui/                         # Presentation Layer (PySide6 GUI)
-│   ├── main_window.py          # Main Window Shell Container
-│   ├── sidebar.py              # Navigation Sidebar
+│   └── database.py             # SQLite helper & schema management
+├── ui/                         # Desktop Presentation Layer (PySide6 GUI)
+│   ├── main_window.py          # Main Window Shell Container (11 pages)
+│   ├── sidebar.py              # Navigation Sidebar (with Cloud Hub at index 5)
 │   ├── toolbar.py              # Header Toolbar with theme switcher
 │   ├── theme.py                # Fluent Dark & Light PySide6 QSS engine
-│   ├── dashboard.py            # Overview Dashboard view
-│   ├── integrity_page.py       # Advanced File & Folder Integrity Checker View
+│   ├── cloud_page.py           # Cloud Storage Portal Launcher View (v3.0.0)
 │   ├── access_page.py          # File Read & Write Access Checker View
-│   └── pages.py                # Sub-page views (Organize, Search, Duplicates, History, Stats, Settings, About)
-└── tests/                      # Test Suite (100% PASS)
+│   ├── integrity_page.py       # Advanced File Integrity Checker View
+│   ├── dashboard.py            # Overview Dashboard view
+│   └── pages.py                # Local sub-page views
+└── tests/                      # Full Test Suite (100% PASS)
+    ├── test_web_cloud.py           # Web API, pricing, HMAC signature & JSZip parity tests
+    ├── test_cloud_razorpay.py      # Razorpay order generation & HMAC-SHA256 signature
+    ├── test_cloud_conditional_auth.py # Zero-friction local mode & conditional auth
+    ├── test_cloud_upload_recovery.py  # Failed upload recovery & idempotency
+    ├── test_cloud_zip.py           # Folder ZIP compression & extraction parity
+    ├── test_cloud_billing.py       # Pricing model & 30-day retention limits
+    ├── test_cloud_models.py        # Cloud data models & status transitions
+    ├── test_cloud_cleanup.py       # Expiration cleanup simulation
     ├── test_organizer.py           # File organization & undo tests
     ├── test_search.py              # Instant & fuzzy search tests
     ├── test_duplicates.py          # Cryptographic duplicate finder tests
@@ -170,7 +246,7 @@ sortify/
 
 ## 📄 License
 
-This project is open source. See the repository license for details.
+This project is open source. See repository license for details.
 
 ---
 
@@ -187,4 +263,4 @@ Computer Engineering Student & Developer
 
 ---
 
-> **Sortify v2.0.5** — *Stability & Bug Fix Release.* 🛡️🔑🗂️
+> **Sortify v3.0.0** — *Razorpay + Conditional Authentication + Temporary Cloud Storage.* ☁️💳📦🛡️

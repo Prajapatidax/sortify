@@ -374,15 +374,15 @@ class IntegrityPage(BasePage):
             btn.setChecked(is_active)
             if is_active:
                 if key == "CORRUPTED":
-                    btn.setStyleSheet("font-weight: 800; border: 2px solid #ef4444; background-color: #ef444433; color: #ef4444;")
+                    btn.setStyleSheet("font-weight: 700; border-radius: 16px; border: 1.5px solid #ea4335; background-color: #fce8e6; color: #ea4335;")
                 elif key == "WARNING":
-                    btn.setStyleSheet("font-weight: 800; border: 2px solid #f59e0b; background-color: #f59e0b33; color: #f59e0b;")
+                    btn.setStyleSheet("font-weight: 700; border-radius: 16px; border: 1.5px solid #fbbc04; background-color: #fef7e0; color: #b06000;")
                 elif key == "HEALTHY":
-                    btn.setStyleSheet("font-weight: 800; border: 2px solid #10b981; background-color: #10b98133; color: #10b981;")
+                    btn.setStyleSheet("font-weight: 700; border-radius: 16px; border: 1.5px solid #34a853; background-color: #e6f4ea; color: #34a853;")
                 else:
-                    btn.setStyleSheet("font-weight: 800; border: 2px solid #6366f1; background-color: #6366f122; color: #6366f1;")
+                    btn.setStyleSheet("font-weight: 700; border-radius: 16px; border: 1.5px solid #1a73e8; background-color: #e8f0fe; color: #1a73e8;")
             else:
-                btn.setStyleSheet("")
+                btn.setStyleSheet("border-radius: 16px;")
 
     def _populate_table(self):
         if not self.current_summary:

@@ -1,12 +1,10 @@
-# Sortify v2.0.5 — UI Layout & Visual Design System
+# Sortify v3.0.0 — UI Layout & Visual Design System
 
-Sortify features a modern Windows 11 Fluent interface built entirely with Vanilla PySide6 (Qt6) and custom HSL QSS stylesheets. It provides dynamic dark and light themes, smooth layout transitions, responsive resizing, and clean visual typography.
+Sortify features a modern Windows 11 Fluent interface built with PySide6 (Qt6) and custom HSL QSS stylesheets, paired with a responsive modern Web Application (`web/public/`). It provides dynamic dark and light themes, smooth layout transitions, responsive resizing, and clean typography.
 
 ---
 
-## 📐 Layout Architecture & Hierarchy
-
-The application layout follows a nested two-column split container:
+## 📐 Desktop Layout Architecture & Hierarchy
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
@@ -21,46 +19,69 @@ The application layout follows a nested two-column split container:
 │     SIDEBAR     │                                                                      │
 │   NAVIGATION    │   ┌──────────────────────────────────────────────────────────────┐   │
 │                 │   │                                                              │   │
-│  [📁 Dashboard] │   │                         ACTIVE PAGE                          │   │
-│  [⚡ Organize]  │   │   (Dashboard / Organize / Search / Integrity / Access / etc) │   │
+│  [📊 Dashboard] │   │                         ACTIVE PAGE                          │   │
+│  [📂 Organize]  │   │  (Dashboard / Organize / Search / Integrity / Access / Cloud)│   │
 │  [🔍 Search]    │   │                                                              │   │
 │  [🛡️ Integrity] │   └──────────────────────────────────────────────────────────────┘   │
 │  [🔒 Access]    │                                                                      │
-│  [✨ Dups]      │                                                                      │
-│  [↩️ History]   │                                                                      │
-│  [📊 Stats]     │                                                                      │
+│  [☁️ Cloud]     │                                                                      │
+│  [👯 Dups]      │                                                                      │
+│  [📜 History]   │                                                                      │
+│  [📈 Stats]     │                                                                      │
 │  [⚙️ Settings]  │                                                                      │
 │  [ℹ️ About]     │                                                                      │
 │                 ├──────────────────────────────────────────────────────────────────────┤
 │                 │                            STATUS BAR                                │
-│                 │  View: Access Check (v2.0.5)                             Ready       │
+│                 │  View: Cloud Storage (v3.0.0)                            Ready       │
 └─────────────────┴──────────────────────────────────────────────────────────────────────┘
 ```
 
 ---
 
-## 📱 Page-by-Page View Layout
+## 📱 Desktop Cloud Storage Launcher (`CloudPage` - Index 5)
 
-### 1. Overview Dashboard Page (`DashboardPage`)
-- **Header Welcome Banner:** Gradient banner (`#4f46e5` ➔ `#7c3aed`) with title, subtitle, and "🚀 Start Organizing" button.
-- **2x3 Metric Card Grid:** 6 Statistical cards displaying category metrics.
+1. **Header Row:**
+   - Title: `☁️ Temporary Cloud Storage`
+   - Server Status Badge: `🟢 Cloud Server: Active (http://127.0.0.1:5000)`, `🟡 Starting...`, or `⚪ Standby`.
+2. **Hero Launch Banner:**
+   - Indigo/Violet gradient background (`#4f46e5` ➔ `#7c3aed`).
+   - Title: `Sortify Cloud — Temporary Storage Web Portal`
+   - Subtitle: Explains 30-day temporary retention, Razorpay payments, and ZIP folder preservation.
+   - Button: `[ 🚀 Open Sortify Cloud in Browser ]` — Lazily spawns `web/server.py` in background and automatically opens default browser.
+3. **2x2 Feature Showcase Grid:**
+   - `📦 Folder → ZIP Preservation`
+   - `⏳ 30-Day Temporary Retention`
+   - `💳 Razorpay Secure Checkout`
+   - `🔒 100% Private Cloud Storage`
+4. **Portal URL Bar:**
+   - Read-only URL box with `[ 📋 Copy Link ]` and `[ 🔗 Launch ]` buttons.
+5. **Local Separation Guarantee Footer:**
+   - Emphasizes that all local desktop operations run 100% free and offline without login.
 
-### 2. File Access & Permissions Page (`AccessPage`)
-- **Action Control Bar:** `📄 Select Files`, `📁 Select Folder`, `☐ Follow symbolic links`, `🔍 Start Scan`, and `⏹ Cancel` with Drag & Drop dropzone.
-- **Summary Metric Cards Bar:** 4 Stat cards displaying `✏️ Read / Write`, `🔒 Read Only`, `⚠️ Inaccessible`, and `📁 Dir Writable`.
-- **Status Filter Pills Bar:** Filter buttons (`All`, `✏️ Read/Write`, `🔒 Read Only`, `📖 Readable`, `🖊 Writable`, `⚠️ Inaccessible`, `❓ Unknown`).
-- **Results Table (`QTableWidget`):** 6-Column table displaying `File`, `Read`, `Write`, `Dir Create`, `Status`, and `Reason` with status color badges.
-- **Inspector Panel:** Right details card displaying File Name, Path, Size, Readability, Writeability, Directory Writeability, Status, Reason, and Checked At.
-- **Report Exporters:** `📥 Export CSV`, `📥 Export JSON`, `📥 Export TXT`.
+---
 
-### 3. Advanced File Integrity Page (`IntegrityPage`)
-- Advanced structural integrity checker view.
+## 🌐 Sortify Cloud Web Application Layout (`web/public/`)
 
-### 4. File Organizer Page (`OrganizePage`)
-- Source/target directory selection and Move/Copy organization.
-
-### 5. Instant Search Engine Page (`SearchPage`)
-- Real-time file search and fuzzy string matching.
-
-### 6. Duplicate File Finder Page (`DuplicatePage`)
-- 2-Pass SHA-256 duplicate scanner and Recycle Bin cleanup.
+1. **Navbar:**
+   - Brand logo and title `✨ Sortify Cloud`.
+   - Dark/Light mode theme toggle (`🌙` / `☀️`).
+   - User profile badge & Sign Out / Sign In button.
+2. **Hero Section (Unauthenticated):**
+   - Title: `Temporary Cloud Storage: Safe, Fast & Auto-Expiring`.
+   - Auth Card with tabs: `[ 🔑 Sign In ]`, `[ ✨ Create Account ]`, `[ 🔄 Forgot ]`.
+   - Supabase Auth automated email verification.
+3. **Dashboard (Authenticated):**
+   - **Verification Alert Banner:** Shown when email is unverified with Resend and Check actions.
+   - **4 Metric Cards:** `💾 Storage Used`, `📁 Active Files`, `⏰ Expiring Soon (<24h)`, `⏳ Max 30d Lifetime`.
+   - **Upload Control Section:**
+     - Mode switcher: `[ 📄 Single / Multiple Files ]` vs `[ 📁 Folder (as ZIP) ]`.
+     - Drag & Drop Dropzone.
+     - Storage Duration Slider (1 to 30 Days) with live price calculation (Day 1 Base ₹100 + 10%/day).
+     - Action button: `[ 💳 Pay with Razorpay & Upload ]`.
+     - Live progress bar showing packing and uploading progress.
+   - **Cloud Files Table:**
+     - Search input, Status filter dropdown (`All`, `Active`, `Expiring Soon`, `Expired`), and Refresh button.
+     - Columns: `Name`, `Size`, `Type`, `Uploaded`, `Expires (UTC)`, `Status`, `Actions`.
+     - Row actions: `⬇️ Download`, `📂 Extract` (for ZIPs), `⏳ Extend`, `🗑️ Delete`.
+4. **Storage Extension Modal:**
+   - Allows extending active file storage up to 30 days maximum via Razorpay checkout.

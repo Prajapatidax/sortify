@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Privacy Policy | Sortify Cloud</title>
+    <meta name="description" content="Sortify Cloud Privacy Policy: Learn how we protect your temporary storage files, 30-day auto-purge guarantee, and Razorpay security.">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="google-accent-bar"></div>
+
+    <header class="site-header">
+        <div class="header-inner">
+            <a href="/" class="brand-link">
+                <span class="brand-logo-icon">🌿</span>
+                <span class="brand-title">SORTIFY</span>
+                <span class="brand-badge">Cloud</span>
+            </a>
+
+            <div class="header-actions">
+                <button id="themeToggleBtn" class="btn-theme-toggle" title="Toggle Light/Dark Theme" aria-label="Toggle Theme">☀️</button>
+                <a href="/" class="btn btn-secondary nav-btn-files"><span class="btn-icon-symbol">📁</span><span class="btn-text">Dashboard</span></a>
+                <a href="/pricing" class="btn btn-primary nav-btn-pricing"><span class="btn-icon-symbol">💎</span><span class="btn-text">Plans & Benefits</span></a>
+            </div>
+        </div>
+    </header>
+
+    <main class="policy-container">
+        <div class="policy-hero">
+            <div class="policy-badge">🛡️ Privacy & Data Protection</div>
+            <h1 class="policy-title">Privacy Policy</h1>
+            <p class="policy-subtitle">
+                At Sortify Cloud, your privacy is our foundational architecture. We provide temporary, auto-purging cloud storage designed from the ground up to minimize data collection.
+            </p>
+            <div class="policy-updated">Last Updated: November 19, 2026 • Version 3.0.0</div>
+        </div>
+
+        <div class="policy-card">
+            <!-- Table of Contents -->
+            <nav class="policy-toc">
+                <h4>Table of Contents</h4>
+                <ul>
+                    <li><a href="#overview">1. Temporary Storage Philosophy</a></li>
+                    <li><a href="#collection">2. Information We Collect</a></li>
+                    <li><a href="#payments">3. Razorpay Financial Security</a></li>
+                    <li><a href="#packaging">4. In-Browser Folder Compression</a></li>
+                    <li><a href="#retention">5. 30-Day Automated Purge Policy</a></li>
+                    <li><a href="#email">6. Google SMTP Communications</a></li>
+                    <li><a href="#cookies">7. Cookies & Local Storage</a></li>
+                    <li><a href="#rights">8. Your Rights & Instant Deletion</a></li>
+                </ul>
+            </nav>
+
+            <section id="overview" class="policy-section">
+                <h2><span>🌿</span> 1. Temporary Storage Philosophy</h2>
+                <p>
+                    Unlike traditional cloud storage providers that monetize long-term user data and lock users into recurring monthly subscriptions, <strong>Sortify Cloud operates on a strictly temporary, pay-first utility model</strong>.
+                </p>
+                <p>
+                    Files uploaded to Sortify are treated as transient payloads. They are kept for a maximum of 30 days (or until extended by the user) and are then permanently and irreversibly purged from our storage drives.
+                </p>
+                <div class="policy-highlight-box">
+                    <p><strong>Core Guarantee:</strong> We never sell, monetize, analyze, or train machine learning models on your private cloud files, directory structures, or filenames.</p>
+                </div>
+            </section>
+
+            <section id="collection" class="policy-section">
+                <h2><span>📋</span> 2. Information We Collect</h2>
+                <p>We only collect the absolute minimum data required to deliver our cloud transfer service:</p>
+                <ul>
+                    <li><strong>Account Identifiers:</strong> Your registered email address and display name for session authentication.</li>
+                    <li><strong>File Metadata:</strong> Uploaded file name, byte size, MIME category, creation timestamp, expiration timestamp, and SHA-256 cryptographic invariance checksum.</li>
+                    <li><strong>Authentication State:</strong> Hashed passwords (stored using one-way SHA-256 hashing) and temporary 6-digit OTP verification codes.</li>
+                </ul>
+                <p>
+                    We do <em>not</em> inspect file binary contents, track your location, or build advertising profiles.
+                </p>
+            </section>
+
+            <section id="payments" class="policy-section">
+                <h2><span>💳</span> 3. Razorpay Financial Security</h2>
+                <p>
+                    All payment transactions on Sortify Cloud are processed through <strong>Razorpay Payment Gateway</strong>, a PCI-DSS Level 1 compliant financial processor.
+                </p>
+                <ul>
+                    <li><strong>Zero Payment Data Stored:</strong> Credit card numbers, debit card details, CVVs, net banking credentials, and UPI PINs are entered directly into Razorpay's encrypted checkout interface. Sortify servers <em>never see or store</em> this data.</li>
+                    <li><strong>Cryptographic Verification:</strong> All payment confirmations are verified on our servers using HMAC-SHA256 signature algorithms with our private server secret to prevent tampering or forged transactions.</li>
+                </ul>
+            </section>
+
+            <section id="packaging" class="policy-section">
+                <h2><span>📦</span> 4. In-Browser Folder Compression (JSZip)</h2>
+                <p>
+                    When you upload multi-gigabyte nested directories, packaging into standard ZIP archives happens <strong>client-side directly inside your browser</strong> using the open-source JSZip engine.
+                </p>
+                <p>
+                    This architectural decision ensures that file paths and compression operations are executed on your device, preventing unencrypted intermediate directory structures from being exposed across the wire.
+                </p>
+            </section>
+
+            <section id="retention" class="policy-section">
+                <h2><span>⏳</span> 5. 30-Day Automated Purge Policy</h2>
+                <p>
+                    Every cloud file is assigned a strict <code>expires_at</code> timestamp (standard 30 days from upload).
+                </p>
+                <p>
+                    Our backend runs an automated hourly cleanup daemon that detects expired files and permanently purges both the binary payload on physical disk and the associated database record. Once a file expires, it cannot be recovered by any party, including Sortify engineers.
+                </p>
+            </section>
+
+            <section id="email" class="policy-section">
+                <h2><span>✉️</span> 6. Google SMTP Communications</h2>
+                <p>
+                    We use Google Gmail SMTP (<code>smtp.gmail.com</code>) to deliver critical security emails: account verification links, password recovery OTPs, and one-time login codes. We do not send marketing newsletters, promotional blasts, or third-party advertisements.
+                </p>
+            </section>
+
+            <section id="cookies" class="policy-section">
+                <h2><span>🍪</span> 7. Cookies & Local Storage</h2>
+                <p>
+                    Sortify Cloud uses essential first-party cookies and <code>localStorage</code> strictly for application functionality:
+                </p>
+                <ul>
+                    <li><code>sortify_token</code>: Preserves your active signed-in session.</li>
+                    <li><code>sortify_theme</code>: Remembers your Light or Dark display mode preference.</li>
+                    <li><code>sortify_cookie_consent</code>: Stores your cookie banner acknowledgment.</li>
+                </ul>
+                <p>We do not utilize third-party cross-site advertising cookies or tracking pixels.</p>
+            </section>
+
+            <section id="rights" class="policy-section">
+                <h2><span>🗑️</span> 8. Your Rights & Instant Deletion</h2>
+                <p>
+                    You maintain complete ownership of your uploaded data. You may at any time:
+                </p>
+                <ul>
+                    <li><strong>Instant 1-Click Delete:</strong> Delete any cloud file immediately from your dashboard with single-click zero-residue purging.</li>
+                    <li><strong>Account Deletion:</strong> Request full erasure of your account metadata by contacting support at <code>privacy@sortify.io</code>.</li>
+                </ul>
+            </section>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <div class="footer-links">
+                <a href="/">Dashboard</a>
+                <a href="/pricing">Plans & Benefits</a>
+                <a href="/login">Sign In</a>
+                <a href="/privacy">Privacy Policy</a>
+                <a href="/terms">Terms of Service</a>
+                <a href="/refund">Refund Policy</a>
+                <a href="/verify">Verify Email</a>
+            </div>
+            <p class="footer-copy">© 2026 Sortify Cloud v3.0.0. AI-Powered Smart File Organizer & Temporary Retention Storage.</p>
+        </div>
+    </footer>
+
+    <!-- Cookie Banner Component -->
+    <div id="cookieBanner" class="cookie-banner hidden">
+        <div class="cookie-content">
+            <span class="cookie-icon">🍪</span>
+            <div class="cookie-text">
+                <h4>Cookie Settings</h4>
+                <p>Sortify uses essential local session tokens for secure authentication. Read our <a href="/privacy">Privacy Policy</a>.</p>
+            </div>
+        </div>
+        <div class="cookie-actions">
+            <button id="cookieEssentialBtn" class="btn btn-secondary btn-sm">Essential Only</button>
+            <button id="cookieAcceptBtn" class="btn btn-primary btn-sm">Accept All</button>
+        </div>
+    </div>
+
+    <script>
+        const savedTheme = localStorage.getItem("sortify_theme") || "light";
+        document.documentElement.setAttribute("data-theme", savedTheme);
+        updateThemeIcon(savedTheme);
+
+        document.getElementById("themeToggleBtn")?.addEventListener("click", () => {
+            const current = document.documentElement.getAttribute("data-theme") || "light";
+            const next = current === "dark" ? "light" : "dark";
+            document.documentElement.setAttribute("data-theme", next);
+            localStorage.setItem("sortify_theme", next);
+            updateThemeIcon(next);
+        });
+
+        function updateThemeIcon(theme) {
+            const btn = document.getElementById("themeToggleBtn");
+            if (btn) btn.textContent = theme === "dark" ? "🌙" : "☀️";
+        }
+
+        if (!localStorage.getItem("sortify_cookie_consent")) {
+            document.getElementById("cookieBanner")?.classList.remove("hidden");
+        }
+        document.getElementById("cookieAcceptBtn")?.addEventListener("click", () => {
+            localStorage.setItem("sortify_cookie_consent", "accepted");
+            document.getElementById("cookieBanner")?.classList.add("hidden");
+        });
+        document.getElementById("cookieEssentialBtn")?.addEventListener("click", () => {
+            localStorage.setItem("sortify_cookie_consent", "essential");
+            document.getElementById("cookieBanner")?.classList.add("hidden");
+        });
+    </script>
+</body>
+</html>

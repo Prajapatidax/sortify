@@ -1,91 +1,112 @@
-# Sortify v2.0.5 — How It Works & User Guide
+# Sortify v3.0.0 — How It Works & User Guide
 
-Sortify is an offline, privacy-first desktop application designed to clean up cluttered directories, sort files into structured category trees, verify structural file integrity, inspect file read/write access permissions non-destructively, detect duplicate files, and provide instantaneous search.
-
-This guide explains step-by-step how each function works under the hood and how to use it.
+Sortify is an offline-capable, privacy-first desktop application designed to clean up cluttered directories, sort files into structured category trees, verify structural file integrity, inspect file read/write access permissions non-destructively, detect duplicate files, and offer **temporary cloud storage powered by Supabase Auth, PostgreSQL, private Storage, and Razorpay Payments**.
 
 ---
 
 ## 📖 Table of Contents
-1. [Automatic File Organization](#1-automatic-file-organization)
-2. [Advanced File & Folder Integrity Checker](#2-advanced-file--folder-integrity-checker)
-3. [File Read & Write Access Checker](#3-file-read--write-access-checker)
-4. [Duplicate Detection & Hash Cleanup](#4-duplicate-detection--hash-cleanup)
-5. [Instant Search & Fuzzy Matching](#5-instant-search--fuzzy-matching)
-6. [Operation History & 1-Click Undo](#6-operation-history--1-click-undo)
-7. [Real-time Folder Watchdog Monitoring](#7-real-time-folder-watchdog-monitoring)
-8. [Settings & Persistence](#8-settings--persistence)
+1. [Single Command Startup (`python app.py`)](#1-single-command-startup-python-apppy)
+2. [Zero-Friction Local Mode (100% Free & Offline)](#2-zero-friction-local-mode-100-free--offline)
+3. [Automatic Cloud Web Server Launcher](#3-automatic-cloud-web-server-launcher)
+4. [Supabase Authentication & Email Verification](#4-supabase-authentication--email-verification)
+5. [Razorpay Payment Checkout & Cryptographic Verification](#5-razorpay-payment-checkout--cryptographic-verification)
+6. [Browser-Based Folder Packaging (JSZip)](#6-browser-based-folder-packaging-jszip)
+7. [Server-Side Pricing & 30-Day Expiration Lifecycle](#7-server-side-pricing--30-day-expiration-lifecycle)
+8. [Automatic File Organization (Local)](#8-automatic-file-organization-local)
+9. [Advanced Universal Integrity Checker](#9-advanced-universal-integrity-checker)
+10. [File Read & Write Access Checker](#10-file-read--write-access-checker)
+11. [Duplicate Detection & Hash Cleanup](#11-duplicate-detection--hash-cleanup)
+12. [Instant Search & Fuzzy Matching](#12-instant-search--fuzzy-matching)
+13. [Operation History & 1-Click Undo](#13-operation-history--1-click-undo)
 
 ---
 
-## 1. Automatic File Organization
+## 1. Single Command Startup (`python app.py`)
 
-### How It Works Under the Hood
-1. **Directory Scanning:** The application recursively walks through the chosen source folder (`os.walk`), skipping system and hidden files if `ignore_hidden` is active.
-2. **Category Determination:** Each file's extension is checked against the global `EXTENSION_MAP` registry in [config.py](file:///d:/DAX/Sortify/config.py):
-   - `.png` ➔ `Images / PNG`
-   - `.pdf` ➔ `Documents / PDF`
-   - `.tsx` ➔ `Programming / TypeScript`
-   - `.db`  ➔ `Development / Database`
-   - Unrecognized extensions are categorized under `Others / [EXT]`.
-3. **Collision Handling (`safe_overwrite`):** Automatically appends sequential numbers (e.g. `document (1).pdf`) to prevent accidental overwrites.
+Sortify requires only a single terminal command:
+
+```bash
+python app.py
+```
+
+You do **not** need to open a second terminal or manually execute `python web/server.py`. When you click **Temporary Cloud Storage** inside Sortify desktop, the application automatically spawns the background web server, verifies readiness asynchronously, and opens the default browser.
 
 ---
 
-## 2. Advanced File & Folder Integrity Checker
+## 2. Zero-Friction Local Mode (100% Free & Offline)
 
-### How It Works Under the Hood
-Sortify features a centralized format registry ([core/integrity/formats.py](file:///d:/DAX/Sortify/core/integrity/formats.py)) covering 70+ file formats with zero false `UNSUPPORTED` outcomes.
-- **Executables (`.exe`, `.dll`):** Verified using MZ DOS header + PE header offset inspection without code execution.
-- **WebAssembly (`.wasm`):** Verified using `\0asm` magic header and section boundary checks without execution.
-- **Python Pickles (`.pkl`):** Inspected using `pickletools.genops()` opcode stream walking. Never calls `pickle.load()`.
-- **Databases (`.db`):** Opened in read-only mode (`PRAGMA quick_check`).
+Sortify never asks users to create an account just to organize their files. Opening the application, organizing files, searching, duplicate scanning, integrity verification, access inspection, viewing history, undoing moves, and real-time folder monitoring are **100% free and work completely offline without an internet connection**.
 
 ---
 
-## 3. File Read & Write Access Checker
+## 3. Automatic Cloud Web Server Launcher
 
-### How It Works Under the Hood
-Sortify includes a cross-platform access inspection engine ([core/access/](file:///d:/DAX/Sortify/core/access/)) that evaluates three distinct access properties for single files, file batches, or entire folder trees recursively:
-
-1. **File Readability (`readable: bool`):** Safe read probe (`open(path, "rb")`) reading up to 1KB probe without loading entire file into RAM.
-2. **File Writeability (`writable: bool`):** Non-destructive write evaluation. Opens file in update mode (`r+b`) to test write handle without modifying file content.
-3. **Containing Directory Writeability (`directory_writable: bool`):** Tests if containing directory permits file creation by writing a temporary collision-resistant test file (`.sortify_access_test_<uuid>.tmp`), flushing, and deleting immediately.
-
-#### 100% Non-Destructive Guarantee:
-Target user files are **NEVER** modified, truncated, appended to, or renamed during access checks! Content SHA-256 digests remain 100% identical before and after checks.
+* **Lazy Subprocess Spawning:** The local cloud web server (`web/server.py`) is started on demand when the user accesses the Cloud Storage tab or clicks `[ 🚀 Open Sortify Cloud in Browser ]`.
+* **Port Conflict Resolution:** Checks if port 5000 is open; automatically switches to the next free port if occupied by a foreign application.
+* **Double-Start Protection:** State guards prevent multiple server processes on rapid clicks.
+* **Graceful Process Shutdown:** When Sortify desktop exits, the child web server is gracefully terminated.
 
 ---
 
-## 4. Duplicate Detection & Hash Cleanup
+## 4. Supabase Authentication & Email Verification
 
-1. **Pass 1 — Size Pre-filtering:** Groups files by byte size. Unique sizes are skipped immediately.
-2. **Pass 2 — SHA-256 Hashing:** Computes 64KB chunked SHA-256 cryptographic hashes for identical-size files.
-3. **Recycle Bin Safety:** Deletes selected duplicates safely via `send2trash`.
-
----
-
-## 5. Instant Search & Fuzzy Matching
-
-1. **Fuzzy String Matching (`RapidFuzz`):** Matches filenames and extensions using partial ratio scoring.
-2. **Category Filtering:** Restricts searches to specific file categories.
+Authentication occurs strictly in the web browser:
+1. **User Registration & Login:** Handled natively by **Supabase Auth**. Users register with Email + Password.
+2. **Email Verification:** Supabase Auth delivers confirmation links and verification tokens.
+3. **Email Verification Guard:** Unverified users must verify their email before performing cloud uploads.
 
 ---
 
-## 6. Operation History & 1-Click Undo
+## 5. Razorpay Payment Checkout & Cryptographic Verification
 
-- Logs every operation to SQLite `history` database table.
-- Clicking Undo moves files back to their original paths cleanly.
-
----
-
-## 7. Real-time Folder Watchdog Monitoring
-
-- Listens for `FileCreatedEvent` signals via `watchdog` and auto-sorts incoming files into category folders.
+1. **Order Creation:** The backend calculates the exact price quote (Day 1 Base: ₹100, +10%/day up to 30 days max) and generates a Razorpay Order ID.
+2. **Standard Web Checkout:** The browser opens the Razorpay standard modal (`https://checkout.razorpay.com/v1/checkout.js`).
+3. **Server-Side Signature Verification:** After payment, the backend computes the HMAC-SHA256 signature (`order_id|payment_id`) with the server secret key to verify payment authenticity.
+4. **Zero Secret Leakage:** `RAZORPAY_KEY_SECRET` never leaves the backend environment.
 
 ---
 
-## 8. Settings & Persistence
+## 6. Browser-Based Folder Packaging (JSZip)
 
-- Toggle between Dark (`Zinc 900`) and Light (`Slate 50`) themes.
-- Saves configuration in `settings.json` and database records in `database.db`.
+When a user selects a folder for cloud upload:
+1. **In-Browser Compression:** The web application reads selected directory entries (`webkitRelativePath`) and compresses the entire tree into a `.zip` archive using `JSZip` without consuming server memory.
+2. **Relative Path Preservation:** Every subfolder and file retains its exact relative path (`MyProject/src/main.py`).
+3. **Direct Supabase Upload:** Uploads directly to private storage buckets (`sortify-files/{user_id}/{file_id}/...`) with Row Level Security.
+
+---
+
+## 7. Server-Side Pricing & 30-Day Expiration Lifecycle
+
+### Pricing Model:
+- **Day 1 Base Charge:** ₹100.00
+- **Days 2 to 30:** +10% of base charge (₹10.00) per additional day.
+- **Example:** 1 Day = ₹100, 7 Days = ₹160, 30 Days = ₹390.
+
+### Retention & Expiration Rules:
+1. **Hard 30-Day Limit:** Maximum temporary storage lifetime is 30 days.
+2. **Authoritative Server Time:** Expiration is determined using UTC server timestamps (`expires_at`), not client clocks.
+3. **Hourly Cleanup Worker:** Server background thread unlinks and permanently deletes expired storage objects.
+
+---
+
+## 8. Automatic File Organization (Local)
+
+- **Scan Directory:** Analyzes extensions and categorizes files into Programming, Images, Documents, Videos, Audio, Archives, and System files.
+- **Move & Copy Modes:** Flexible organization options with collision avoidance renaming (`file_1.txt`).
+- **1-Click Undo:** Reverts moves instantly from the embedded SQLite history log.
+
+---
+
+## 9. Advanced Universal Integrity Checker
+
+- Validates 70+ file formats with deep structural inspection (PDF, GLB, PE, ZIP, SQLite, Images, Office, Media).
+- Smart classification: `HEALTHY`, `WARNING`, `CORRUPTED`, `UNREADABLE`, `EMPTY`, `UNKNOWN FORMAT`.
+- Non-destructive and thread-safe.
+
+---
+
+## 10. File Read & Write Access Checker
+
+- Determines real-world file access: `READ_WRITE`, `READ_ONLY`, `WRITABLE`, `READABLE`, `INACCESSIBLE`.
+- SHA-256 digests remain 100% invariant before and after checks.
+- Recursive folder permissions scanning with CSV and JSON exports.
